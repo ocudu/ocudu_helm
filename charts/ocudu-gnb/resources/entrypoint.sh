@@ -26,6 +26,15 @@
 # Logging Functions
 #==============================================================================
 
+# Report any missing program by name where it is used. 
+# FD 3 preserves the original stderr so messages survive "2>/dev/null" redirections.
+exec 3>&2
+
+command_not_found_handle() {
+    echo "[ERROR] Required program '$1' not found (in ${FUNCNAME[1]:-main}, line ${BASH_LINENO[0]})" >&3
+    return 127
+}
+
 # Log levels
 readonly LOG_INFO="INFO"
 readonly LOG_WARN="WARN"
@@ -597,7 +606,7 @@ main() {
     log_info "HOSTNETWORK: ${HOSTNETWORK}"
     log_info "USE_EXT_CORE: ${USE_EXT_CORE}"
     log_info "OCUDU_LOG_DIR: ${OCUDU_LOG_DIR}"
-    
+
     # Setup signal handling
     trap terminate SIGTERM SIGINT
     
