@@ -21,6 +21,7 @@
 - **SR-IOV with DPDK is the default**: `sriovConfig.enabled: true`, `network.hostNetwork: false`, `sriovConfig.extendedResourceName: intel.com/intel_sriov_dpdk`, a `config.dpdk.eal_args` default, `network_interface: auto` and 2Gi of 1Gi hugepages. The old default, hostNetwork without DPDK, needs root and did not start as non-root
 - **Breaking:** `resources.requests` and `resources.limits` must set `cpu` and `memory` (rendering fails otherwise); the defaults are 4 CPUs and 4Gi
 - Hugepage volumes follow `hugepages-1Gi` and `hugepages-2Mi` in `resources`, as in the other RAN charts, instead of the presence of `config.dpdk`
+- `config` is rendered as it is, so every emulator option can be set, such as `enable_promiscuous` and `dpdk.enable_pdump_init`; before, only the keys in the default values reached the emulator
 - The emulator container runs with `readOnlyRootFilesystem: true` and an `emptyDir` at `/tmp`; DPDK keeps its runtime files in `/run/ocudu`. Set `securityContext.readOnlyRootFilesystem: false` to restore the old behavior
 
 ### Fixed

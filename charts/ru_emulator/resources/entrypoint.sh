@@ -270,16 +270,16 @@ update_network_interface_and_mac() {
         elif echo "$line" | grep -qE "^[[:space:]]*-[[:space:]]*$" && [ "$in_cell" = true ]; then
             echo "$line" >> "$tmpfile"
         # Update network_interface when in cell
-        elif echo "$line" | grep -qE "^[[:space:]]*network_interface:" && [ "$in_cell" = true ] && [ "$network_replaced" = false ]; then
+        elif echo "$line" | grep -qE "^[[:space:]]*(-[[:space:]]+)?network_interface:" && [ "$in_cell" = true ] && [ "$network_replaced" = false ]; then
             local indent
-            indent=$(echo "$line" | sed -n 's/^\([[:space:]]*\).*/\1/p')
+            indent=$(echo "$line" | sed -E -n 's/^([[:space:]]*(-[[:space:]]+)?).*/\1/p')
             echo "${indent}network_interface: $bdf" >> "$tmpfile"
             log_info "Replaced network_interface with BDF: $bdf"
             network_replaced=true
         # Update ru_mac_addr when in cell (if MAC was found)
-        elif echo "$line" | grep -qE "^[[:space:]]*ru_mac_addr:" && [ "$in_cell" = true ] && [ "$mac_replaced" = false ]; then
+        elif echo "$line" | grep -qE "^[[:space:]]*(-[[:space:]]+)?ru_mac_addr:" && [ "$in_cell" = true ] && [ "$mac_replaced" = false ]; then
             local indent
-            indent=$(echo "$line" | sed -n 's/^\([[:space:]]*\).*/\1/p')
+            indent=$(echo "$line" | sed -E -n 's/^([[:space:]]*(-[[:space:]]+)?).*/\1/p')
             if [ -n "$mac" ]; then
                 echo "${indent}ru_mac_addr: $mac" >> "$tmpfile"
                 log_info "Replaced ru_mac_addr with MAC: $mac"
