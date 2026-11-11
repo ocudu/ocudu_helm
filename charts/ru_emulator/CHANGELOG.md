@@ -18,6 +18,7 @@
 - The pod runs with the container runtime's default seccomp profile (`podSecurityContext.seccompProfile.type: RuntimeDefault`)
 - **`persistence.enabled` now defaults to `false`** and `persistence.type` to `pvc`: logs go to an `emptyDir`. The `hostPath` default failed on a fresh node, where the directory is created as root and the non-root emulator cannot write to it
 - `persistence.mountPath` and the default `config.log.filename` move from `/tmp` to `/var/log/ocudu`, as in the other RAN charts
+- **Breaking:** `resources.requests` and `resources.limits` must set `cpu` and `memory` (rendering fails otherwise); the defaults are 4 CPUs and 4Gi
 - Hugepage volumes follow `hugepages-1Gi` and `hugepages-2Mi` in `resources`, as in the other RAN charts, instead of the presence of `config.dpdk`
 - The emulator container runs with `readOnlyRootFilesystem: true` and an `emptyDir` at `/tmp`; DPDK keeps its runtime files in `/run/ocudu`. Set `securityContext.readOnlyRootFilesystem: false` to restore the old behavior
 

@@ -145,22 +145,19 @@ securityContext:
       - SYS_NICE
       - IPC_LOCK
 
-# -- Resource requests and limits
+# -- Resource requests and limits. Required: requests and limits must each set cpu and memory.
+# With DPDK, set requests equal to limits with an integer CPU count, so the pod gets
+# exclusive CPUs (static CPU manager policy); the entrypoint maps the DPDK lcores onto them.
 # Hugepage volumes are created when hugepages-1Gi or hugepages-2Mi is set in limits or requests.
-# Example:
-# ```yaml
-# resources:
-#   limits:
-#     cpu: 4
-#     memory: 8Gi
-#     hugepages-1Gi: 2Gi
-#   requests:
-#     cpu: 4
-#     memory: 8Gi
-#     hugepages-1Gi: 2Gi
-# ```
-# @default -- `{}` (no resource constraints)
-resources: {}
+resources:
+  # -- Resource limits for the emulator container
+  limits:
+    cpu: 4
+    memory: 4Gi
+  # -- Resource requests for the emulator container
+  requests:
+    cpu: 4
+    memory: 4Gi
 
 # -- Node selector for pod assignment
 # Schedule pods only on nodes with matching labels
