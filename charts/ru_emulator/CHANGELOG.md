@@ -7,6 +7,7 @@
 - `deploymentStrategy`, default `Recreate`: the emulator holds its NIC or VF exclusively, so a rolling update could not start the new pod
 - A ServiceAccount for the pod, with no token mounted and no Role bound
 - `initCommand` configures the init process used as container PID 1 and defaults to `catatonit`, as in the other RAN charts
+- `startupProbe`, `livenessProbe` and `readinessProbe` (`pgrep ru_emulator`); the startup probe gates the other two
 
 ### Changed
 
