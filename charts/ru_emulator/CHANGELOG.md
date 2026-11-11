@@ -25,6 +25,7 @@
 ### Fixed
 
 - The container sets `terminationMessagePolicy: FallbackToLogsOnError`, so when it exits with an error the tail of its log shows in `kubectl describe pod`
+- With `network.hostNetwork`, the pod uses `dnsPolicy: ClusterFirstWithHostNet`, so it still resolves cluster names
 - The entrypoint no longer takes the log directory from a `filename:` value without a directory part, such as `stdout`. With `persistence.preserveOldLogs` it created the timestamped directory in the working directory, `/`, which the non-root user cannot write
 
 ## 2.5.3 (2026-10-11)
