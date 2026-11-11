@@ -154,10 +154,12 @@ resources:
   limits:
     cpu: 4
     memory: 4Gi
+    hugepages-1Gi: 2Gi
   # -- Resource requests for the emulator container
   requests:
     cpu: 4
     memory: 4Gi
+    hugepages-1Gi: 2Gi
 
 # -- Node selector for pod assignment
 # Schedule pods only on nodes with matching labels
@@ -175,9 +177,11 @@ affinity: {}
 
 # -- Network configuration
 network:
-  # -- Enable host network mode for direct host network access
-  # Disable this when using SR-IOV plugin
-  hostNetwork: true
+  # -- Enable host network mode
+  # false (default): the fronthaul uses an SR-IOV VF with DPDK (see sriovConfig)
+  # true: the emulator uses a host interface directly, without DPDK; this needs root and
+  # privileged (see the README)
+  hostNetwork: false
 
 # -- SR-IOV configuration
 # Provides high-performance network interfaces via SR-IOV Virtual Functions (VFs)
@@ -186,16 +190,13 @@ sriovConfig:
   # -- Enable SR-IOV network device plugin
   # Requires SR-IOV device plugin deployed in cluster
   # When enabled, set network.hostNetwork: false
-  enabled: false
-  
+  enabled: true
+
   # -- Extended resource name from SR-IOV device plugin
   # This must match the resource name configured in your SR-IOV device plugin
-  # Common values:
-  #   - intel.com/intel_sriov_netdevice (Intel NICs)
-  #   - mellanox.com/cx5_sriov_switchdev (Mellanox NICs)
   # Check available resources: kubectl get node <node-name> -o json | jq '.status.allocatable'
-  extendedResourceName: "intel.com/intel_sriov_netdevice"
-  
+  extendedResourceName: "intel.com/intel_sriov_dpdk"
+
   # -- Number of SR-IOV VFs to request per pod
   # For single-cell emulator, typically 1
   # @default -- `1`
@@ -211,11 +212,11 @@ config:
     # -- Log level (debug, info, warning, error)
     level: warning
 
-  # -- DPDK configuration (optional)
-  # Uncomment to customize DPDK EAL (Environment Abstraction Layer) arguments
-  #dpdk:
-  #  # EAL arguments for CPU core binding
-  #  eal_args: "--lcores (0-1)@(0-15)"
+  # -- DPDK configuration. Remove it to use a kernel interface with network.hostNetwork.
+  dpdk:
+    # -- DPDK EAL arguments. The entrypoint replaces the CPU list after `@` with the pod's
+    # exclusive CPUs, so it needs an integer CPU request equal to the limit.
+    eal_args: "--lcores (0-1)@(0-3)"
 
   # -- RU emulator cell configuration
   ru_emu:
@@ -224,9 +225,10 @@ config:
     cells:
     # -- Cell bandwidth in MHz
     - bandwidth: 100
-      # -- Network interface name for OpenFronthaul traffic
-      # Set to auto in case of DPDK with SRIOV plugin is enabled
-      network_interface: enp4s0f0
+      # -- Network interface for OpenFronthaul traffic
+      # With SR-IOV the entrypoint replaces it with the allocated VF's PCI address and
+      # ru_mac_addr with the VF's MAC; with hostNetwork set a host interface name
+      network_interface: auto
       # -- MAC address of the RU (emulated device)
       ru_mac_addr: 50:7c:6f:45:44:33
       # -- MAC address of the DU (destination)
