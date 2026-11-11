@@ -5,6 +5,7 @@
 ### Added
 
 - `deploymentStrategy`, default `Recreate`: the emulator holds its NIC or VF exclusively, so a rolling update could not start the new pod
+- A ServiceAccount for the pod, with no token mounted and no Role bound
 
 ### Changed
 

@@ -51,6 +51,16 @@ configmap: {}
 # configmap:
 #   nameOverride: "ru-emu-config"
 
+# -- Service account configuration
+# The chart always creates a ServiceAccount for the emulator pod, named after the
+# release, so the pod never runs as the namespace's default account. Nothing in
+# the pod uses the Kubernetes API, so the token is never mounted and no Role or
+# RoleBinding is created.
+serviceAccount:
+  # -- Additional service account annotations
+  # @default -- `{}` (no annotations)
+  annotations: {}
+
 # -- Additional pod annotations
 # @default -- `{}` (no additional annotations)
 podAnnotations: {}

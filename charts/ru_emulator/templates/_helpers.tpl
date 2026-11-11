@@ -55,6 +55,13 @@ removes the old one.
 {{- end }}
 
 {{/*
+Create the name of the service account to use
+*/}}
+{{- define "ru-emulator.serviceAccountName" -}}
+{{- include "ru-emulator.fullname" . }}
+{{- end }}
+
+{{/*
 Create chart name and version as used by the chart label.
 */}}
 {{- define "ru-emulator.chart" -}}
