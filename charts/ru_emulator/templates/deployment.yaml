@@ -136,8 +136,9 @@ spec:
             - name: hugepage-1gi
               mountPath: /hugepages-1Gi
             {{- end }}
-          command: [ "/entrypoint/entrypoint.sh" ]
-          args: [ "/etc/config/ru_emulator.yaml" ]
+          command:
+            {{- toYaml .Values.initCommand | nindent 12 }}
+          args: [ "/entrypoint/entrypoint.sh", "/etc/config/ru_emulator.yaml" ]
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
