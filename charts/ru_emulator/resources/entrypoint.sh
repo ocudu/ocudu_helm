@@ -441,7 +441,7 @@ main() {
     # Launch RU emulator
     log_info "Launching ru_emulator..."
     local preserve_old_logs
-    preserve_old_logs="${PRESERVE_OLD_LOGS:-${RU_PRESERVE_LOGS:-true}}"
+    preserve_old_logs="${PRESERVE_OLD_LOGS:-${RU_PRESERVE_LOGS:-false}}"
 
     if [ "$preserve_old_logs" = "true" ]; then
         local log_path

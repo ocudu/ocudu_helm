@@ -206,8 +206,8 @@ sriovConfig:
 config:
   # -- Logging configuration
   log:
-    # -- Log file path inside container
-    filename: /tmp/ru_em.log
+    # -- Log file path inside the container, under `persistence.mountPath`
+    filename: /var/log/ocudu/ru_em.log
     # -- Log level (debug, info, warning, error)
     level: warning
 
@@ -257,29 +257,27 @@ config:
       prach_format: "long"
 
 # -- Persistent storage configuration
-# The chart supports both PVC (with StorageClass) and hostPath storage for logs
+# Disabled by default: logs go to an `emptyDir`, which keeps the pod reschedulable
+# onto any node. Enable it to keep logs across pod restarts.
 persistence:
   # -- Enable persistent storage for logs
-  # When disabled, logs are stored in ephemeral pod storage (lost on pod restart)
-  # @default -- `true`
-  enabled: true
+  # @default -- `false`
+  enabled: false
 
   # -- Storage type: "pvc" or "hostPath"
-  # - "pvc": Uses PersistentVolumeClaim with dynamic provisioning (recommended for cloud)
-  # - "hostPath": Direct mount from host filesystem (recommended for bare-metal)
-  # @default -- `hostPath`
-  type: hostPath
+  # `hostPath` ties the pod's logs to one node and needs a directory writable by
+  # `podSecurityContext.runAsUser`; treat it as a local-debugging option.
+  # @default -- `pvc`
+  type: pvc
 
   # -- PVC configuration (used when type is "pvc")
   pvc:
     # -- Storage class name for dynamic provisioning
     # Leave empty to use the cluster's default StorageClass
-    # Check available: kubectl get storageclass
     # @default -- `""` (cluster default)
     storageClassName: ""
 
     # -- Access mode for the persistent volume
-    # ReadWriteOnce: Volume can be mounted read-write by a single node
     # @default -- `ReadWriteOnce`
     accessMode: ReadWriteOnce
 
@@ -290,18 +288,16 @@ persistence:
   # -- hostPath configuration (used when type is "hostPath")
   hostPath:
     # -- Path on the host node where logs will be stored
-    # Ensure this path exists or can be created on worker nodes
     # @default -- `/mnt/debugging-logs`
     path: "/mnt/debugging-logs"
 
     # -- hostPath type (DirectoryOrCreate, Directory, etc.)
-    # DirectoryOrCreate: Creates directory if it doesn't exist
     # @default -- `DirectoryOrCreate`
     type: DirectoryOrCreate
 
   # -- Mount path inside the container where logs are written
-  # @default -- `/tmp`
-  mountPath: "/tmp"
+  # @default -- `/var/log/ocudu`
+  mountPath: "/var/log/ocudu"
 
   # -- Preserve logs from previous runs
   # When true, each run writes to a new timestamped folder; when false, logs are overwritten

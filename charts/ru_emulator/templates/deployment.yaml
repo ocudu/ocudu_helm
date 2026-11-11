@@ -57,15 +57,19 @@ spec:
             name: {{ include "ru-emulator.configmapName" . }}
             defaultMode: 0755
         {{- if .Values.persistence.enabled }}
-        - name: logs-volume
           {{- if eq .Values.persistence.type "pvc" }}
+        - name: logs-volume
           persistentVolumeClaim:
             claimName: {{ include "ru-emulator.fullname" . }}-logs
           {{- else if eq .Values.persistence.type "hostPath" }}
+        - name: logs-volume
           hostPath:
             path: {{ .Values.persistence.hostPath.path }}
             type: {{ .Values.persistence.hostPath.type }}
           {{- end }}
+        {{- else }}
+        - name: logs-volume
+          emptyDir: {}
         {{- end }}
         {{- if .Values.config.dpdk }}
         - name: hugepage-1gi
@@ -129,38 +133,24 @@ spec:
             failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
             successThreshold: {{ .Values.readinessProbe.successThreshold }}
           {{- end }}
-          {{- if and .Values.sriovConfig .Values.sriovConfig.enabled }}
           env:
+            {{- if .Values.sriovConfig.enabled }}
             - name: RESOURCE_EXTENDED
               value: {{ .Values.sriovConfig.extendedResourceName | quote }}
-            - name: RU_LOG_FILE
-              value: {{ .Values.config.log.filename | default (printf "%s/ru_em.log" .Values.persistence.mountPath) | quote }}
-            - name: RU_PRESERVE_LOGS
+            {{- end }}
+            - name: PRESERVE_OLD_LOGS
               value: {{ .Values.persistence.preserveOldLogs | quote }}
             {{- with (index $resourceRequests "cpu") }}
             - name: EXPECTED_CPUS
               value: {{ . | quote }}
             {{- end }}
-          {{- else }}
-          env:
-            - name: RU_LOG_FILE
-              value: {{ .Values.config.log.filename | default (printf "%s/ru_em.log" .Values.persistence.mountPath) | quote }}
-            - name: RU_PRESERVE_LOGS
-              value: {{ .Values.persistence.preserveOldLogs | quote }}
-            {{- with (index $resourceRequests "cpu") }}
-            - name: EXPECTED_CPUS
-              value: {{ . | quote }}
-            {{- end }}
-          {{- end }}
           volumeMounts:
             - name: config-volume
               mountPath: /etc/config
             - name: entrypoint-volume
               mountPath: /entrypoint
-            {{- if .Values.persistence.enabled }}
             - name: logs-volume
               mountPath: {{ .Values.persistence.mountPath }}
-            {{- end }}
             {{- if .Values.config.dpdk }}
             - name: hugepage-1gi
               mountPath: /hugepages-1Gi
