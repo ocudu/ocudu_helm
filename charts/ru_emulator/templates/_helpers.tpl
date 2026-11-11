@@ -87,3 +87,24 @@ Selector labels
 app.kubernetes.io/name: {{ include "ru-emulator.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/*
+Fail when the emulator would write outside its volumes. With a read-only root
+filesystem only /tmp, /run/ocudu and persistence.mountPath are writable, so
+log.filename must lie under one of them. "stdout" is allowed.
+*/}}
+{{- define "ru-emulator.requireWritablePaths" -}}
+{{- if .Values.securityContext.readOnlyRootFilesystem -}}
+{{- $path := toString ((.Values.config.log | default dict).filename | default "") -}}
+{{- $dirs := list (clean .Values.persistence.mountPath) "/run/ocudu" "/tmp" -}}
+{{- $writable := or (eq $path "") (eq $path "stdout") -}}
+{{- range $dirs -}}
+{{- if hasPrefix (printf "%s/" .) (clean $path) -}}
+{{- $writable = true -}}
+{{- end -}}
+{{- end -}}
+{{- if not $writable -}}
+{{- fail (printf "config: log.filename is %q, outside the directories a read-only root filesystem leaves writable: %s" $path (join ", " $dirs)) -}}
+{{- end -}}
+{{- end -}}
+{{- end }}

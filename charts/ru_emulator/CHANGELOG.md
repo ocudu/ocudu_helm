@@ -8,6 +8,7 @@
 - A ServiceAccount for the pod, with no token mounted and no Role bound
 - `initCommand` configures the init process used as container PID 1 and defaults to `catatonit`, as in the other RAN charts
 - `startupProbe`, `livenessProbe` and `readinessProbe` (`pgrep ru_emulator`); the startup probe gates the other two
+- With a read-only root, rendering fails when `config.log.filename` lies outside `/tmp`, `/run/ocudu` and `persistence.mountPath`, the only writable directories
 
 ### Changed
 
@@ -16,6 +17,7 @@
 - The pod runs with the container runtime's default seccomp profile (`podSecurityContext.seccompProfile.type: RuntimeDefault`)
 - **`persistence.enabled` now defaults to `false`** and `persistence.type` to `pvc`: logs go to an `emptyDir`. The `hostPath` default failed on a fresh node, where the directory is created as root and the non-root emulator cannot write to it
 - `persistence.mountPath` and the default `config.log.filename` move from `/tmp` to `/var/log/ocudu`, as in the other RAN charts
+- The emulator container runs with `readOnlyRootFilesystem: true` and an `emptyDir` at `/tmp`; DPDK keeps its runtime files in `/run/ocudu`. Set `securityContext.readOnlyRootFilesystem: false` to restore the old behavior
 
 ### Fixed
 

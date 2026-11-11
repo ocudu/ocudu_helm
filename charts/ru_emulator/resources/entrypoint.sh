@@ -392,7 +392,7 @@ main() {
     log_info "Using config file: $config_file"
 
     # Create working copy of config
-    local updated_config="/tmp/ru_emulator_config.yml"
+    local updated_config="${OCUDU_WORK_DIR:-/tmp}/ru_emulator_config.yml"
     cp "$config_file" "$updated_config" || log_fatal "Failed to copy config file"
 
     # Process SR-IOV configuration if enabled

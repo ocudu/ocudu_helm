@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (C) 2021-2026 Software Radio Systems Limited
 # SPDX-License-Identifier: BSD-3-Clause-Open-MPI
 
+{{- include "ru-emulator.requireWritablePaths" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -71,6 +72,12 @@ spec:
         - name: logs-volume
           emptyDir: {}
         {{- end }}
+        - name: ocudu-work
+          emptyDir: {}
+        {{- if .Values.securityContext.readOnlyRootFilesystem }}
+        - name: ocudu-tmp
+          emptyDir: {}
+        {{- end }}
         {{- if .Values.config.dpdk }}
         - name: hugepage-1gi
           emptyDir:
@@ -138,6 +145,14 @@ spec:
             - name: RESOURCE_EXTENDED
               value: {{ .Values.sriovConfig.extendedResourceName | quote }}
             {{- end }}
+            - name: OCUDU_WORK_DIR
+              value: /run/ocudu
+            {{- if .Values.securityContext.readOnlyRootFilesystem }}
+            # DPDK keeps its runtime files here. As root it would otherwise use /var/run,
+            # which is on the read-only root.
+            - name: RUNTIME_DIRECTORY
+              value: /run/ocudu
+            {{- end }}
             - name: PRESERVE_OLD_LOGS
               value: {{ .Values.persistence.preserveOldLogs | quote }}
             {{- with (index $resourceRequests "cpu") }}
@@ -151,6 +166,13 @@ spec:
               mountPath: /entrypoint
             - name: logs-volume
               mountPath: {{ .Values.persistence.mountPath }}
+            - name: ocudu-work
+              mountPath: /run/ocudu
+            {{- if .Values.securityContext.readOnlyRootFilesystem }}
+            # The entrypoint's mktemp, and any scratch file the image would write.
+            - name: ocudu-tmp
+              mountPath: /tmp
+            {{- end }}
             {{- if .Values.config.dpdk }}
             - name: hugepage-1gi
               mountPath: /hugepages-1Gi
