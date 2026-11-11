@@ -28,8 +28,8 @@ Before installing, ensure your environment meets these requirements:
 1. **Container Image**: the chart defaults to the OCUDU image which already ships `/usr/local/bin/ru_emulator`. Override `image.repository` only if using a different build.
 2. **Kubernetes**: >= 1.24.0
 3. **Network Configuration** (choose one):
-   - **hostNetwork mode**: Physical network interface for OpenFronthaul communication
-   - **SR-IOV mode** (recommended for production): SR-IOV device plugin deployed in cluster
+   - **SR-IOV mode** (default): SR-IOV device plugin with a pool of DPDK-capable VFs (`sriovConfig.extendedResourceName`), 1Gi hugepages and the static CPU manager policy
+   - **hostNetwork mode**: Physical network interface for OpenFronthaul communication; runs as root and privileged
 4. **Non-root prerequisites** (for the default minimum-privilege securityContext):
    - Image has file caps on the binary: `setcap cap_sys_nice,cap_ipc_lock+p /usr/local/bin/ru_emulator` (OCUDU images include this by default)
    - Node's containerd has `device_ownership_from_security_context = true`
@@ -81,9 +81,9 @@ The command removes all Kubernetes components associated with the chart.
 
 ## Log Persistence
 
-The RU emulator writes its log to `config.log.filename` (`/tmp/ru_em.log`), which can be persisted via hostPath or PVC. With `preserveOldLogs: true` (default), each start writes to a new `<timestamp>/` folder in that directory, linked as `current`, together with the console output in `ru_emulator.stdout`.
+The RU emulator writes its log to `config.log.filename` (`/var/log/ocudu/ru_em.log`). By default that directory is an `emptyDir`; set `persistence.enabled` to keep it on a PVC or a hostPath. With `preserveOldLogs: true` (default), each start writes to a new `<timestamp>/` folder in that directory, linked as `current`, together with the console output in `ru_emulator.stdout`.
 
-With the default non-root security context, the hostPath directory must be writable by uid 1000.
+The root filesystem is read-only, so the log must lie under `persistence.mountPath`, `/run/ocudu` or `/tmp`; rendering fails otherwise. With the default non-root security context, a hostPath directory must be writable by uid 1000.
 
 Example (hostPath):
 ```yaml
@@ -93,11 +93,6 @@ persistence:
   type: hostPath
   hostPath:
     path: /mnt/debugging-logs
-  mountPath: /tmp
-  preserveOldLogs: true
-config:
-  log:
-    filename: /tmp/ru_em.log
 ```
 
 If `preserveOldLogs` is `false`, logs are truncated at start.
@@ -112,23 +107,28 @@ If `preserveOldLogs` is `false`, logs are truncated at start.
 | `image.tag` | string | `"ubuntu-24.04-avx512-latest"` | Image tag |
 | `image.pullPolicy` | string | `"Always"` | Image pull policy |
 | `extraLabels` | object | `{}` | Extra labels applied to the Deployment and Pod template |
-| `network.hostNetwork` | bool | `true` | Enable host network (set to `false` for SR-IOV mode) |
+| `network.hostNetwork` | bool | `false` | Enable host network (set to `true` for hostNetwork mode) |
+| `serviceAccount.annotations` | object | `{}` | Annotations for the pod's ServiceAccount; no token is mounted |
 | `podSecurityContext.runAsNonRoot` | bool | `true` | Run as non-root (uid 1000); needs the image + containerd prerequisites in the Prerequisites section |
+| `podSecurityContext.seccompProfile.type` | string | `"RuntimeDefault"` | Seccomp profile of the pod |
 | `securityContext.privileged` | bool | `false` | Privileged mode — disabled by default; override for hostNetwork+igb_uio fallback |
+| `securityContext.readOnlyRootFilesystem` | bool | `true` | Read-only root; `/tmp` and `/run/ocudu` are `emptyDir` volumes |
 | `securityContext.capabilities.add` | list | `[SYS_NICE, IPC_LOCK]` | Minimum caps for DPDK + RT scheduling (empirically verified) |
-| `sriovConfig.enabled` | bool | `false` | Enable SR-IOV device plugin integration |
-| `sriovConfig.extendedResourceName` | string | `"intel.com/intel_sriov_netdevice"` | SR-IOV resource name from device plugin |
+| `initCommand` | list | `[/usr/bin/catatonit, -g, --]` | Init process run as container PID 1 |
+| `startupProbe`, `livenessProbe`, `readinessProbe` | object | enabled | `pgrep ru_emulator`; the startup probe gates the other two |
+| `sriovConfig.enabled` | bool | `true` | Enable SR-IOV device plugin integration |
+| `sriovConfig.extendedResourceName` | string | `"intel.com/intel_sriov_dpdk"` | SR-IOV resource name from device plugin |
 | `sriovConfig.vfCount` | int | `1` | Number of SR-IOV VFs to request |
-| `config.dpdk.eal_args` | string | unset | DPDK EAL arguments; required in SR-IOV mode |
-| `config.ru_emu.cells` | list | See values.yaml | Cell configuration (interfaces, MAC addresses, VLAN) |
-| `config.log.filename` | string | `"/tmp/ru_em.log"` | Log file path inside the container |
-| `persistence.enabled` | bool | `true` | Enable persistent storage for logs |
-| `persistence.type` | string | `"hostPath"` | Storage type: `pvc` or `hostPath` |
-| `persistence.mountPath` | string | `"/tmp"` | Mount path for logs in the container |
+| `config.dpdk.eal_args` | string | `"--lcores (0-1)@(0-3)"` | DPDK EAL arguments; required in SR-IOV mode |
+| `config.ru_emu.cells` | list | See values.yaml | Cell configuration (interfaces, MAC addresses, VLAN); every emulator option is passed through |
+| `config.log.filename` | string | `"/var/log/ocudu/ru_em.log"` | Log file path inside the container |
+| `persistence.enabled` | bool | `false` | Enable persistent storage for logs; an `emptyDir` otherwise |
+| `persistence.type` | string | `"pvc"` | Storage type: `pvc` or `hostPath` |
+| `persistence.mountPath` | string | `"/var/log/ocudu"` | Mount path for logs in the container |
 | `persistence.preserveOldLogs` | bool | `true` | Write each run to a new timestamped folder if true |
 | `replicaCount` | int | `1` | Number of emulated RU instances |
 | `deploymentStrategy` | object | `{type: Recreate}` | Deployment update strategy |
-| `resources` | object | `{}` | CPU/memory limits and requests |
+| `resources` | object | 4 CPUs, 4Gi, 2Gi `hugepages-1Gi` | CPU/memory limits and requests; cpu and memory are required |
 | `nodeSelector` | object | `{}` | Node selector for pod assignment |
 | `tolerations` | list | `[]` | Tolerations for pod assignment |
 | `affinity` | object | `{}` | Affinity rules for pod assignment |
@@ -141,7 +141,7 @@ For the full list of available parameters, see [`values.yaml`](values.yaml).
 
 ### hostNetwork Mode (Testing/Development — fallback)
 
-Use this when you don't have the SR-IOV Device Plugin installed in your cluster. Without a `dpdk` section the emulator uses raw sockets, so it runs as root. Override the chart's non-root default:
+Use this when you don't have the SR-IOV Device Plugin installed in your cluster. Without a `dpdk` section the emulator uses raw sockets, so it runs as root. Remove the default `dpdk` section and hugepages, and override the chart's non-root default:
 
 ```yaml
 # chart: ru_emulator
@@ -154,6 +154,7 @@ sriovConfig:
   enabled: false
 
 config:
+  dpdk: null
   ru_emu:
     cells:
     - bandwidth: 100
@@ -177,18 +178,20 @@ resources:
   limits:
     cpu: 4
     memory: 4Gi
+    hugepages-1Gi: null
   requests:
     cpu: 4
     memory: 4Gi
+    hugepages-1Gi: null
 
 nodeSelector:
   kubernetes.io/hostname: worker-node-1
 ```
 
-### SR-IOV Mode (Production)
+### SR-IOV Mode (default)
 
-The chart's default security context is the minimum-privilege shape for this mode. A values
-file mainly needs to toggle network mode and provide the DPDK and cell config.
+The chart's defaults run this mode. A values file mainly needs the device-plugin pool, the
+MAC addresses and the VLAN; the example below shows the related defaults for reference.
 
 ```yaml
 # chart: ru_emulator
@@ -251,20 +254,20 @@ nodeSelector:
 
 The RU emulator supports two deployment modes:
 
-**1. hostNetwork Mode (Testing/Development)**
-- `network.hostNetwork: true`
-- `sriovConfig.enabled: false`
-- Direct access to physical network interfaces
-- Requires `privileged: true` and root
-- Simpler setup, suitable for testing
-
-**2. SR-IOV Mode**
+**1. SR-IOV Mode (default)**
 - `network.hostNetwork: false`
 - `sriovConfig.enabled: true`
 - Uses SR-IOV Virtual Functions (VFs)
 - Reduced privileges (no privileged mode needed)
 - Better isolation and security
 - Requires SR-IOV device plugin in cluster
+
+**2. hostNetwork Mode (Testing/Development)**
+- `network.hostNetwork: true`
+- `sriovConfig.enabled: false`
+- Direct access to physical network interfaces
+- Requires `privileged: true` and root
+- Simpler setup, suitable for testing
 
 ### How SR-IOV Auto-Detection Works
 
