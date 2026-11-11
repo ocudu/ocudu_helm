@@ -320,10 +320,13 @@ update_config_paths() {
     local timestamp
     timestamp=$(date +'%Y%m%d-%H%M%S')
 
+    # Only a value with a directory part names a log directory: "stdout",
+    # "stderr" or a bare file name would make dirname return "." and the
+    # timestamped directory would be created in the working directory.
     local first_line
-    first_line=$(grep -E '^[[:space:]]*[A-Za-z0-9_]*filename:' "$config_file" | head -1)
+    first_line=$(grep -E '^[[:space:]]*[A-Za-z0-9_]*filename:[[:space:]]*[^[:space:]]*/' "$config_file" | head -1)
     if [ -z "$first_line" ]; then
-        log_info "No filename entries found in config, skipping log path update" >&2
+        log_info "No filename entry with a directory in config, skipping log path update" >&2
         return 0
     fi
 
@@ -443,10 +446,12 @@ main() {
     local preserve_old_logs
     preserve_old_logs="${PRESERVE_OLD_LOGS:-${RU_PRESERVE_LOGS:-false}}"
 
+    local log_path=""
     if [ "$preserve_old_logs" = "true" ]; then
-        local log_path
         log_path=$(update_config_paths "$updated_config") || log_fatal "Log path setup failed"
+    fi
 
+    if [ -n "$log_path" ]; then
         log_info "Starting ru_emulator with log preservation in: $log_path"
         {
             ru_emulator -c "$updated_config" 2>&1 | tee -a "${log_path}/ru_emulator.stdout"
