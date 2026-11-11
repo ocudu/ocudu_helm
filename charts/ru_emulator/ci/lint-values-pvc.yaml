@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (C) 2021-2026 Software Radio Systems Limited
+# SPDX-License-Identifier: BSD-3-Clause-Open-MPI
+
+# Values for linting the paths the shipped defaults never render: logs on a
+# PersistentVolumeClaim, a writable root filesystem and 2Mi hugepages.
+#
+# This is a lint fixture, not a deployment example.
+
+securityContext:
+  readOnlyRootFilesystem: false
+
+resources:
+  limits:
+    cpu: 4
+    memory: 4Gi
+    hugepages-1Gi: null
+    hugepages-2Mi: 2Gi
+  requests:
+    cpu: 4
+    memory: 4Gi
+    hugepages-1Gi: null
+    hugepages-2Mi: 2Gi
+
+persistence:
+  enabled: true
+  type: pvc

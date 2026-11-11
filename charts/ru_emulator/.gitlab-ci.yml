@@ -14,6 +14,19 @@ helm lint:
   variables:
     CHART_PATH: charts/ru_emulator
 
+# The default values run SR-IOV with DPDK, so the job above never renders hostNetwork mode.
+helm lint hostnetwork:
+  extends: .helm lint
+  variables:
+    CHART_PATH: charts/ru_emulator
+    LINT_VALUES_FILE: charts/ru_emulator/ci/lint-values-hostnetwork.yaml
+
+helm lint pvc:
+  extends: .helm lint
+  variables:
+    CHART_PATH: charts/ru_emulator
+    LINT_VALUES_FILE: charts/ru_emulator/ci/lint-values-pvc.yaml
+
 helm version check:
   extends: .helm version check
   variables:
@@ -34,6 +47,8 @@ helm publish-dev:
     CHART_NAME: ru_emulator
   needs:
     - job: helm lint
+    - job: helm lint hostnetwork
+    - job: helm lint pvc
     - job: helm version check
 
 helm publish-prod:
