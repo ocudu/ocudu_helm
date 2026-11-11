@@ -78,10 +78,15 @@ spec:
         - name: ocudu-tmp
           emptyDir: {}
         {{- end }}
-        {{- if .Values.config.dpdk }}
+        {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-1Gi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-1Gi")) }}
         - name: hugepage-1gi
           emptyDir:
             medium: HugePages-1Gi
+        {{- end }}
+        {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-2Mi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-2Mi")) }}
+        - name: hugepage-2mi
+          emptyDir:
+            medium: HugePages-2Mi
         {{- end }}
       {{- $resourceRequests := default dict .Values.resources.requests }}
       containers:
@@ -173,9 +178,13 @@ spec:
             - name: ocudu-tmp
               mountPath: /tmp
             {{- end }}
-            {{- if .Values.config.dpdk }}
+            {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-1Gi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-1Gi")) }}
             - name: hugepage-1gi
               mountPath: /hugepages-1Gi
+            {{- end }}
+            {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-2Mi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-2Mi")) }}
+            - name: hugepage-2mi
+              mountPath: /hugepages-2Mi
             {{- end }}
           command:
             {{- toYaml .Values.initCommand | nindent 12 }}

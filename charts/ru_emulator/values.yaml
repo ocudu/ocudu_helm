@@ -146,6 +146,7 @@ securityContext:
       - IPC_LOCK
 
 # -- Resource requests and limits
+# Hugepage volumes are created when hugepages-1Gi or hugepages-2Mi is set in limits or requests.
 # Example:
 # ```yaml
 # resources:
