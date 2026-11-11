@@ -72,13 +72,16 @@ runtimeClassName: ""
 # @default -- `{}` (no extra labels)
 extraLabels: {}
 
-# -- Pod-level security context. Runs the container as a non-root user by default.
+# -- Pod-level security context. Runs the container as a non-root user with the container
+# runtime's default seccomp profile.
 # @default -- see below
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
   runAsGroup: 1000
   fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
 
 # -- Container-level security context.
 #
