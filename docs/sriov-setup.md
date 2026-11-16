@@ -86,8 +86,8 @@ Required for SR-IOV mode:
 - The kubelet `static` CPU Manager policy **plus a Guaranteed pod** (see
   [Operations](operations.md#resources-and-qos)), so the DPDK container gets exclusive
   cores. The static policy alone is not enough — the pod must be Guaranteed and request
-  whole CPUs; the DPDK images refuse to start if the CPU set they are given does not match
-  their CPU request.
+  whole CPUs; the chart's entrypoint refuses to start if the CPU set it is given does not
+  match the CPU request (when the config has `hal.eal_args`).
 
 Multus CNI and the SR-IOV CNI plugin are **not** required by these charts. They belong to
 the annotated-interface (`NetworkAttachmentDefinition`) workflow, which the charts do not

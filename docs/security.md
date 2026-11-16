@@ -26,6 +26,7 @@ ship an empty `securityContext` (see [Pod security context](#pod-security-contex
 | label the namespace | [Namespace labels](#namespace-labels) |
 | know why the pod has no API token | [Service account](#service-account) |
 | read the pod security context defaults | [Pod security context](#pod-security-context) |
+| know where the application can write | [Read-only root filesystem](#read-only-root-filesystem) |
 | understand the CNTi check results | [CNTi notes](#cnti-notes) |
 | cover the DPDK privileged fallback | [Host-network fallback (DPDK charts)](#host-network-fallback-dpdk-charts) |
 
@@ -224,10 +225,44 @@ serviceAccount:
     eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/ocudu-cu
 ```
 
+To see what the account may do, list its permissions. Take the account name from the pod,
+because it depends on the release name and on `fullnameOverride`. Expect only the cluster's
+default discovery access:
+
+```bash
+sa=$(kubectl get pod -l app.kubernetes.io/instance=<release> -n <namespace> -o jsonpath='{.items[0].spec.serviceAccountName}')
+kubectl auth can-i --list --as=system:serviceaccount:<namespace>:$sa -n <namespace>
+```
+
+`kubectl auth can-i --as` does not check that the account exists, so a wrong name still
+prints the default discovery access.
+
 A sidecar that needs the Kubernetes API is a change to the chart, not a value: it would need a
 token mounted on that container and a Role for what it reads. If a sidecar reports `Forbidden`
 or finds no token under `/var/run/secrets/kubernetes.io/serviceaccount`, that is this design,
 not a misconfiguration.
+
+## Read-only root filesystem
+
+Every chart runs the application container with `securityContext.readOnlyRootFilesystem:
+true`, so a compromised process cannot change the image's files. The application writes only
+to three directories, each a volume:
+
+| Directory | Holds |
+|-----------|-------|
+| `persistence.mountPath` (`/var/log/ocudu`) | logs, traces and pcaps; see [Storage](storage.md) |
+| `/tmp` | an `emptyDir` for temporary files |
+| `/run/ocudu` | an `emptyDir` for the rendered config; on the DPDK charts (`ocudu-gnb`, `ocudu-du`) also DPDK's runtime files (`RUNTIME_DIRECTORY`), which as root would otherwise land in `/var/run` on the read-only root |
+
+Point every `log`, `trace` and `pcap` file in the application config at one of them. With O1
+off, the chart checks this at render time and refuses a `*filename` key under `log`,
+`trace` or `pcap` outside them (`stdout` is allowed); with [O1](o1.md) the adapter writes
+the config at runtime, so the check is skipped. Set `securityContext.readOnlyRootFilesystem:
+false` to restore a writable root.
+
+The IPsec sidecar runs with a read-only root as well, and the O1 sidecars do not; see
+[The IPsec sidecar runs as root](#the-ipsec-sidecar-runs-as-root) and
+[Pod security context](#pod-security-context).
 
 ## Pod security context
 

@@ -5,7 +5,12 @@
 Each RAN chart writes its debugging logs to a volume under `persistence.mountPath`
 (`/var/log/ocudu` by default). This guide covers the three volume shapes — `emptyDir`,
 PVC and `hostPath` — the log files themselves, and the `hostPath` ownership pitfall. The
-only thing stored here is logs; none of these charts keeps application state on disk.
+only thing stored here is logs; the application keeps no state on disk. The O1 running
+config has a claim of its own, see [O1](o1.md#keeping-the-running-config).
+
+The root filesystem is read-only, so every log, trace and pcap path in the application
+config must lie under `persistence.mountPath`, `/tmp` or `/run/ocudu`; with O1 off the chart
+refuses to render otherwise. See [Security](security.md#read-only-root-filesystem).
 
 ## Jump to
 
@@ -16,6 +21,7 @@ only thing stored here is logs; none of these charts keeps application state on 
 | keep logs across pod restarts | [Enabling persistence](#enabling-persistence) |
 | keep each run's logs in a separate timestamped directory | [Log files and `preserveOldLogs`](#log-files-and-preserveoldlogs) |
 | fix a permission-denied on `hostPath` | [hostPath ownership](#hostpath-ownership) |
+| fix a pod stuck `Pending` on its claim | [PVC stays Pending](#pvc-stays-pending) |
 
 ## Defaults per chart
 
@@ -170,6 +176,20 @@ Kubernetes will schedule the pod onto any eligible node unless you constrain it,
 with a `nodeSelector` or `nodeAffinity` to the node that holds the directory. That manual
 pinning is also what makes `hostPath` incompatible with a clean node drain; see the
 [Operations](operations.md) guide.
+
+## PVC stays Pending
+
+A pod using a PVC stays `Pending` until the claim is bound:
+
+```bash
+kubectl get pvc -n <namespace>
+kubectl describe pvc <pvc-name> -n <namespace>   # the events say why
+kubectl get storageclass
+```
+
+Common causes: no StorageClass (and no default), no node with free storage, or a
+provisioner without permission to create the volume. Set `persistence.pvc.storageClassName`
+to a class that exists, or turn persistence off.
 
 ## See also
 
