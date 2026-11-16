@@ -120,7 +120,7 @@ initCommand:
 # (setcap cap_sys_nice,cap_ipc_lock,cap_perfmon+p) and containerd
 # `device_ownership_from_security_context = true` on the node. gnb starts with
 # whichever of the three the container grants. PERFMON is left out by default;
-# add it to read the RAPL power metric. See docs/security.md for details.
+# add it to read the RAPL power metric. See https://gitlab.com/ocudu/ocudu_elements/ocudu_helm/-/blob/main/docs/security.md for details.
 securityContext:
   allowPrivilegeEscalation: true
   privileged: false
@@ -431,8 +431,9 @@ persistence:
   # @default -- `/var/log/ocudu`
   mountPath: "/var/log/ocudu"
   
-  # -- Preserve logs from previous runs (append mode)
-  # When true, logs are appended; when false, logs are overwritten
+  # -- Preserve logs from previous runs. Only applied when persistence.enabled is true.
+  # When true, each run's logs go to a new timestamped directory under mountPath and
+  # `current` links to the newest; when false, the previous run's files are overwritten
   # @default -- `true`
   preserveOldLogs: true
 
@@ -478,7 +479,7 @@ o1:
 # -- SR-IOV configuration
 # Required when network.hostNetwork is false (default)
 # Provides high-performance network interfaces via SR-IOV Virtual Functions (VFs)
-# See README.md for SR-IOV setup instructions
+# See https://gitlab.com/ocudu/ocudu_elements/ocudu_helm/-/blob/main/docs/sriov-setup.md for SR-IOV setup instructions
 sriovConfig:
   # -- Enable SR-IOV network device plugin
   # Must be true when hostNetwork is false
@@ -493,7 +494,8 @@ sriovConfig:
   #   - intel.com/intel_sriov_dpdk (Intel NICs with DPDK)
   #   - mellanox.com/cx5_sriov_switchdev (Mellanox NICs)
   # Check available resources: kubectl get node <node-name> -o json | jq '.status.allocatable'
-  # Note: SR-IOV resources must be manually specified in the resources.limits/requests section
+  # The chart adds a request for one VF of this resource to resources.limits and
+  # resources.requests when enabled, so do not list it under resources yourself.
   # @default -- `intel.com/intel_sriov_netdevice`
   extendedResourceName: "intel.com/intel_sriov_netdevice"
 
@@ -720,8 +722,8 @@ ipsec:
     # Off by default. It renders a `Certificate`, so the cert-manager custom resource
     # definitions have to be installed on the cluster first. The secret cert-manager
     # writes holds `tls.crt`, `tls.key` and `ca.crt`, which is what the sidecar reads.
-    # The sidecar reads them once, at start: a renewal replaces the secret but does not
-    # restart the daemon, so restart the pod to pick a renewed certificate up.
+    # The sidecar watches the secret and loads a renewed certificate without a pod restart,
+    # unless `credentialReload.enabled` is false.
     # @default -- `false`
     enabled: false
 

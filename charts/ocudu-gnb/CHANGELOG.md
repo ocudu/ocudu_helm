@@ -33,9 +33,11 @@
 - Default `config` and `values-o1.yaml`: `metrics.layers.enable_app_usage` is off; turn it on together with `PERFMON` for the power metric
 - `values-o1.yaml`: the remote control server is off
 - Services set `ipFamilyPolicy: PreferDualStack` (`network.ipFamilyPolicy`), so they get both address families on a dual-stack cluster and one on a single-stack cluster. The IPsec Service is unchanged; `""` restores the cluster default
+- The chart's `docs/` folder is removed. The guides for IPsec, O1, security, operations, storage, networking, SR-IOV and hugepages now cover every RAN chart and live in `docs/` at the repository root. The README follows the layout of the other charts, with a Features table that links each guide, and the links in `values.yaml`, `values-o1.yaml` and `ci/lint-values-ipsec.yaml` point at them
 
 ### Fixed
 
+- The comment on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it without one unless `ipsec.credentialReload.enabled` is false
 - `values-o1.yaml`: bump the o1-adapter image to `20261110_51f00a60`. The adapter runs as PID 1 and ignored SIGTERM, so every pod stop waited the full grace period for SIGKILL; it now exits on SIGTERM
 - The README's link to the OCUDU Configuration Reference pointed at a page that does not exist. It now points at https://docs.ocudu.org/user_manual/config_reference/
 - With `o1.netconfServer.fileLog.enabled` the netconf-server's entrypoint runs as PID 1, so it receives SIGTERM and stops in time
@@ -43,6 +45,7 @@
 - The README's CNTi badge no longer breaks when a pipeline on main does not run this chart's CNTi job. The job publishes the badge to the project's package registry as `ocudu-gnb` (CNTi Test Suite component 1.2.0, `badge_name`), and the README shows it from there
 - `replicaCount` is applied: the Deployment had no `replicas` field
 - With `persistence.preserveOldLogs`, the entrypoint printed the new log directory twice
+- The comments in `values.yaml` on `persistence.preserveOldLogs` ("append mode") and `sriovConfig.extendedResourceName` ("must be manually specified") described the old behavior. Each run's logs go to a new timestamped directory, only with `persistence.enabled`, and the chart adds the SR-IOV request itself
 
 ## 3.15.0 (2026-10-19)
 

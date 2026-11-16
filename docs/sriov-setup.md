@@ -15,9 +15,8 @@ configured for Open Fronthaul with a DPDK `ru_ofh` + `hal` section. See
 [Scope: which DU deployments need this](#scope-which-du-deployments-need-this).
 
 SR-IOV is a property of the node and the cluster: the chart only *requests* a VF, through
-`sriovConfig` and a matching entry under `resources`. This guide prepares the node and the
-cluster so that request can be met. For how the chart requests the VF, see
-[Network modes](network-modes.md#sr-iov).
+`sriovConfig`. This guide prepares the node and the cluster so that request can be met.
+For how the chart requests the VF, see [Network modes](network-modes.md#sr-iov).
 
 ## Jump to
 
@@ -381,7 +380,7 @@ kubectl get configmap -n kube-system sriovdp-config -o yaml
 
 **Pod stuck Pending ("Insufficient intel.com/intel_sriov…")**
 
-The node has no free VF, or the name in `resources`/`sriovConfig` does not match the
+The node has no free VF, or the name in `sriovConfig.extendedResourceName` does not match the
 advertised pool.
 
 ```bash
