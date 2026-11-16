@@ -19,6 +19,7 @@
 - Default `config` and `values-o1.yaml`: `metrics.layers.enable_app_usage` is off; turn it on together with `PERFMON` for the power metric
 - `values-o1.yaml`: the remote control server is off
 - Services set `ipFamilyPolicy: PreferDualStack` (`network.ipFamilyPolicy`), so they get both address families on a dual-stack cluster and one on a single-stack cluster. The IPsec Service is unchanged; `""` restores the cluster default
+- The chart's `docs/` folder is removed; the README links the shared guides in `docs/` at the repository root
 
 ### Added
 
@@ -38,6 +39,8 @@
 - With `persistence.preserveOldLogs`, the entrypoint printed the new log directory twice
 - With `o1.netconfServer.fileLog.enabled` the netconf-server's entrypoint runs as PID 1, so it receives SIGTERM and stops in time
 - Every container sets `terminationMessagePolicy: FallbackToLogsOnError`, so a container that exits with an error shows the tail of its log in `kubectl describe pod`
+- The comment in `values.yaml` on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it by itself, unless `ipsec.credentialReload.enabled` is false
+- The README listed a fixed `netconf` password for `o1.netconfServer.ssh.password`. The default is empty, and the chart generates a random password
 
 ## 1.14.0 (2026-10-26)
 

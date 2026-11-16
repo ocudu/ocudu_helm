@@ -474,8 +474,8 @@ ipsec:
     # Off by default. It renders a `Certificate`, so the cert-manager custom resource
     # definitions have to be installed on the cluster first. The secret cert-manager
     # writes holds `tls.crt`, `tls.key` and `ca.crt`, which is what the sidecar reads.
-    # The sidecar reads them once, at start: a renewal replaces the secret but does not
-    # restart the daemon, so restart the pod to pick a renewed certificate up.
+    # The sidecar watches the secret and loads a renewed certificate without a pod restart,
+    # unless `credentialReload.enabled` is false.
     # @default -- `false`
     enabled: false
 
@@ -759,6 +759,8 @@ persistence:
     path: "/mnt/debugging-logs"
     type: DirectoryOrCreate
   mountPath: "/var/log/ocudu"
+  # Give each run's log files a new timestamped directory under mountPath and link the
+  # newest as `current`; when false the previous run's files are overwritten
   preserveOldLogs: true
 
 # -- DU configuration file
