@@ -16,6 +16,7 @@
 
 ### Changed
 
+- `values-o1.yaml`: `o1.log_level` defaults to `INFO` instead of `DEBUG`. At `DEBUG` the o1 adapter logs the full NETCONF config and every config diff. Set `o1.log_level: DEBUG` to get the old output back when troubleshooting
 - `values-o1.yaml`: the NETCONF SSH user no longer has the fixed password `netconf`. Without `o1.netconfServer.ssh.password` or `passwordSecret`, the chart generates a random password into its Secret on install and keeps it on upgrade. Clients that log in as `netconf`/`netconf` must read the password from the Secret, or set `password` or `passwordSecret`
 - The o1 adapter logs in as `o1.netconfServer.ssh.username` with the password from the same Secret, instead of its built-in `root`/`root`. The Secret is mounted into the adapter and read with `--netconf_password_file`, so the password is not on its command line; `values-o1.yaml` bumps the o1-adapter image to `20261111_85ef11aa`, which has that flag. `values.yaml` also defaults `username` to `netconf`. `username` is now required unless `o1.netconfServer.tls.enabled` is true, and rendering fails without it. A `passwordSecret` must hold the cleartext password, not a crypt hash, because the adapter logs in with it, and the password must not start with `$`, which the netconf-server image takes as a crypt hash. Rendering fails when `o1.netconfServer.ssh.password` starts with `$`
 - Default image tag `ubuntu-24.04-avx512-latest` with `image.pullPolicy: Always`; it moves to each nightly build, while dated tags are pruned from the registry
@@ -38,6 +39,7 @@
 ### Fixed
 
 - The comment on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it without one unless `ipsec.credentialReload.enabled` is false
+- The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
 - `values-o1.yaml`: bump the o1-adapter image to `20261110_51f00a60`. The adapter runs as PID 1 and ignored SIGTERM, so every pod stop waited the full grace period for SIGKILL; it now exits on SIGTERM
 - The README's link to the OCUDU Configuration Reference pointed at a page that does not exist. It now points at https://docs.ocudu.org/user_manual/config_reference/
 - With `o1.netconfServer.fileLog.enabled` the netconf-server's entrypoint runs as PID 1, so it receives SIGTERM and stops in time

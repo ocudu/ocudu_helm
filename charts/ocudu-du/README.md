@@ -141,6 +141,7 @@ This removes all Kubernetes resources the chart created.
 | `ipsec.certManager.enabled` | bool | `false` | Have cert-manager issue `certSecret` instead of bringing your own |
 | `ipsec.allowF1uOnCorePort` | bool | `false` | Allow F1-U on UDP 2152 with IPsec; only where there is no core to reach |
 | `o1.enable_ocudu_o1` | bool | off | Enable O1 interface (NETCONF management); absent from `values.yaml`, `true` in `values-o1.yaml` |
+| `o1.log_level` | string | `"INFO"` | O1 adapter log level. `DEBUG` logs the full NETCONF config and every config diff; set it only to troubleshoot |
 | `o1.netconfServer.service.type` | string | `"NodePort"` | O1 service type |
 | `o1.netconfServer.tls.enabled` | bool | `false` | Enable NETCONF-over-TLS endpoint on port 6513 |
 | `o1.netconfServer.tls.certSecret` | string | `""` | Secret name with `ca.crt`, `server.crt`, `server.key`; omit for auto-generated self-signed certs |

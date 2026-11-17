@@ -132,6 +132,7 @@ This removes all Kubernetes resources the chart created.
 | `metricsService.loadBalancerClass` | string | `""` | LoadBalancer class (optional) |
 | `metricsService.externalTrafficPolicy` | string | `"Cluster"` | External traffic policy |
 | `o1.enable_ocudu_o1` | bool | `false` | Enable O1 interface (NETCONF management) |
+| `o1.log_level` | string | `"INFO"` | O1 adapter log level. `DEBUG` logs the full NETCONF config and every config diff; set it only to troubleshoot |
 | `o1.netconfServer.service.type` | string | `"NodePort"` | O1 service type |
 | `o1.netconfServer.service.loadBalancerIP` | string | `""` | LoadBalancer IP (when type is LoadBalancer) |
 | `o1.netconfServer.service.loadBalancerClass` | string | `""` | LoadBalancer class (optional) |

@@ -381,7 +381,7 @@ spec:
             - {{ (.Values.o1).oamIpv4Address | quote }}
             {{- end }}
             - "--loglevel"
-            - {{ (.Values.o1).log_level | quote }}
+            - {{ (.Values.o1).log_level | default "INFO" | quote }}
             - "--profile"
             - "cucp"
             - "--config"

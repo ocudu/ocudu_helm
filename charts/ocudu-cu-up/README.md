@@ -90,6 +90,7 @@ workload that should not run overlapping old/new pods.
 | `podDisruptionBudget.enabled` | bool | `true` | Enable PodDisruptionBudget |
 | `deploymentStrategy.type` | string | `"Recreate"` | Deployment update strategy |
 | `o1.enable_ocudu_o1` | bool | `false` | Enable the O1 interface (NETCONF management) |
+| `o1.log_level` | string | `"INFO"` | O1 adapter log level. `DEBUG` logs the full NETCONF config and every config diff; set it only to troubleshoot |
 | `o1.o1Port` | int | `830` | NETCONF SSH port — image-coupled, see note below |
 | `o1.netconfServer.service.type` | string | `"NodePort"` | O1 service type: `NodePort`, `LoadBalancer`, or `ClusterIP` |
 | `o1.netconfServer.tls.enabled` | bool | `false` | Enable the NETCONF-over-TLS endpoint on port 6513 |

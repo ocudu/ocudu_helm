@@ -358,7 +358,9 @@ o1:
   # built into o1Adapter.image. Changing it points the probe at a closed port.
   healthcheckPort: 5000
   oamIpv4Address: "onap-smo-ves-collector.onap.svc"
-  log_level: "DEBUG"  # available log levels: CRITICAL, FATAL, ERROR, WARN, WARNING, INFO, DEBUG, NOTSET
+  # -- O1 adapter log level: CRITICAL, FATAL, ERROR, WARN, WARNING, INFO, DEBUG or NOTSET.
+  # DEBUG logs the full NETCONF config and every config diff. Set it only to troubleshoot.
+  log_level: "INFO"
   ws:
     host: "localhost"
     port: 8001
