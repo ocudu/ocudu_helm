@@ -461,8 +461,8 @@ ipsec:
     # Off by default. It renders a `Certificate`, so the cert-manager custom resource
     # definitions have to be installed on the cluster first. The secret cert-manager
     # writes holds `tls.crt`, `tls.key` and `ca.crt`, which is what the sidecar reads.
-    # The sidecar reads them once, at start: a renewal replaces the secret but does not
-    # restart the daemon, so restart the pod to pick a renewed certificate up.
+    # The sidecar watches the secret and loads a renewed certificate without a pod restart,
+    # unless `credentialReload.enabled` is false.
     # @default -- `false`
     enabled: false
 
@@ -512,7 +512,7 @@ ipsec:
   #       address: ""
   #     cucp:
   #       id: cu-cp.ocudu.example
-  #       address: <release>-ocudu-cu-cp-ipsec
+  #       address: <CU-CP fullname>-ipsec
   #
   # `id` is the identity the peer must present, and the connection is refused if it
   # presents anything else. `address` is the peer's outer endpoint: set it and this side
@@ -737,6 +737,8 @@ persistence:
     path: "/mnt/debugging-logs"
     type: DirectoryOrCreate
   mountPath: "/var/log/ocudu"
+  # Give each run's log files a new timestamped directory under mountPath and link the
+  # newest as `current`; when false the previous run's files are overwritten
   preserveOldLogs: false
 
 # -- CU-UP configuration file
