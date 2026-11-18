@@ -33,7 +33,10 @@ trap 'echo "Received SIGTERM, stopping phc2sys..."; cleanup 0' SIGTERM SIGINT
 
 if [ -n "${NTP_SERVER}" ]; then
   ntpdate "${NTP_SERVER}"
+  # CLOCK_REALTIME is UTC, the PHC carries TAI
+  utc_offset=$(awk '$1 == "utc_offset" { print $2 }' /etc/config/linuxptp.cfg)
   phc_ctl "${INTERFACE}" set
+  phc_ctl "${INTERFACE}" adj "${utc_offset:-37}"
 fi
 
 # make sure we always get lines promptly

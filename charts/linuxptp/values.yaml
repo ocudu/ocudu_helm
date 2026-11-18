@@ -276,6 +276,9 @@ config:
   # -- Maximum frequency offset to the system clock in ppb before the servo is
   # reset. 0 disables the check
   sanity_freq_limit: "200000000"
+  # -- TAI-UTC offset in seconds announced as master. With `ntp.enabled` the PHC is
+  # set to UTC plus this offset, because it carries TAI
+  utc_offset: "37"
   ts2phc:
     enabled: false
     use_syslog: 0

@@ -25,6 +25,7 @@ data:
     clockAccuracy           {{ .Values.config.clockAccuracy | default "0xFE" }}
     offsetScaledLogVariance {{ .Values.config.offsetScaledLogVariance | default "0xFFFF" }}
     free_running            {{ .Values.config.free_running | default 0 }}
+    utc_offset              {{ .Values.config.utc_offset | default 37 }}
     freq_est_interval       {{ .Values.config.freq_est_interval | default 1 }}
     dscp_event              {{ .Values.config.dscp_event | default 0 }}
     dscp_general            {{ .Values.config.dscp_general | default 0 }}

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `config.utc_offset`, rendered into the ptp4l configuration
+
+### Fixed
+- With `ntp.enabled` the PHC was set to UTC instead of TAI, so the system clock ran 37 s behind
+
 ## 2.5.0 (2026-10-09)
 
 ### Added
