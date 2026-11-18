@@ -6,7 +6,7 @@
 # the render-time guards is ever reached.
 #
 # This is a lint fixture, not a deployment example. The application config below carries
-# only the keys the guards read; `docs/ipsec.md` has the worked example.
+# only the keys the guards read; docs/ipsec.md at the repository root has the worked example.
 #
 # cert-manager stays off on purpose: its custom resource definitions have no schema here,
 # and an unknown kind fails the manifest check.

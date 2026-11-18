@@ -423,7 +423,7 @@ o1:
       # read-only at /etc/netconf-ssh, plus the known_hosts the o1 adapter verifies it against.
       # If empty, the server keeps the key generated in its image - stable per image tag but
       # different after every rebuild - and the adapter does not verify the host key.
-      # Create with: see "Provisioning the SSH host key" in docs/o1.md
+      # Create with: see "Provisioning the SSH host key" in https://gitlab.com/ocudu/ocudu_elements/ocudu_helm/-/blob/main/docs/o1.md
       hostKeySecret: ""
       # -- NETCONF SSH username with password authentication (ietf-ssh-server local
       # user, RFC 9644). The netconf-server creates it, and the o1 adapter logs in as it.
