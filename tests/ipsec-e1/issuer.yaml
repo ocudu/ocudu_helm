@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (C) 2021-2026 Software Radio Systems Limited
+# SPDX-License-Identifier: BSD-3-Clause-Open-MPI
+
+# A throwaway CA for the test. The leaf certificates come from the charts themselves
+# (`ipsec.certManager`), so that template is exercised too.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: selfsign
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ipsec-ca
+spec:
+  isCA: true
+  commonName: ipsec-ca
+  secretName: ipsec-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsign
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: ipsec-ca
+spec:
+  ca:
+    secretName: ipsec-ca

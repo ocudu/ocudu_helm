@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: Copyright (C) 2021-2026 Software Radio Systems Limited
+# SPDX-License-Identifier: BSD-3-Clause-Open-MPI
+
+# CU-CP half of the E1-over-IPsec test. It is the E1AP server, so it waits for the CU-UP
+# to dial. There is no core: `no_core` keeps the CU-CP up without an AMF.
+
+fullnameOverride: ocudu-cu-cp
+
+f1cService:
+  enabled: false
+e1Service:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+
+ipsec:
+  enabled: true
+  image:
+    repository: ipsec-sidecar
+    tag: ci
+    pullPolicy: Never
+  certSecret: ocudu-cu-cp-ipsec
+  certManager:
+    enabled: true
+    issuerRef:
+      name: ipsec-ca
+  localId: ocudu-cu-cp.test
+  peers:
+    cuup:
+      id: ocudu-cu-up.test
+  connections:
+    e1:
+      peer: cuup
+      protocol: sctp
+      local: 100.64.20.1
+      remote: 100.64.20.2
+
+config:
+  cu-cp-config.yml: |-
+    cu_cp:
+      amf:
+        no_core: true
+      e1ap:
+        bind_addrs: 100.64.20.1
+
+    log:
+      filename: stdout
+      all_level: warning
+      e1ap_level: info

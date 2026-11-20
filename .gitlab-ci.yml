@@ -34,6 +34,7 @@ stages:
   - ci
   - static
   - child
+  - test
   - publish
 
 headers:
@@ -308,3 +309,46 @@ onap-smo-lite chart:
   trigger:
     strategy: mirror
     include: charts/onap-smo-lite/.gitlab-ci.yml
+
+################################################################################
+## Integration tests
+################################################################################
+
+# E1 over IPsec between the ocudu-cu-cp and ocudu-cu-up charts, on a kind cluster inside
+# a docker:dind service. The runner has to allow privileged services, and its kernel has
+# to provide XFRM interfaces and ESP.
+ipsec e1 kind:
+  stage: test
+  image: docker:28
+  services:
+    - name: docker:28-dind
+      alias: docker
+  # E1 is SCTP, and the plain SaaS runners' kernel has no sctp module. The same tags as
+  # the SCTP jobs in ocudu/ocudu.
+  tags:
+    - ${OCUDU_RUNNER_TAG}-amd64
+    - sctp
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - changes:
+        paths:
+          - charts/ocudu-cu-cp/**/*
+          - charts/ocudu-cu-up/**/*
+          - images/ipsec-sidecar/**/*
+          - tests/ipsec-e1/**/*
+  needs: []
+  before_script:
+    - timeout 60 sh -c 'until docker info > /dev/null 2>&1; do sleep 1; done'
+    - apk add --no-cache bash curl
+    - curl -sSLo /usr/local/bin/kind "https://kind.sigs.k8s.io/dl/v0.30.0/kind-linux-amd64"
+    - curl -sSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/v1.34.1/bin/linux/amd64/kubectl"
+    - curl -sSL "https://get.helm.sh/helm-v3.18.6-linux-amd64.tar.gz" | tar -xz -C /usr/local/bin --strip-components=1 linux-amd64/helm
+    - chmod +x /usr/local/bin/kind /usr/local/bin/kubectl
+  script:
+    # run.sh reuses a cluster that already exists, so this one is created here with the
+    # API server where the job container can reach it.
+    - kind create cluster --name ocudu-ipsec --config tests/ipsec-e1/kind-dind.yaml --wait 120s
+    - "sed -i 's|server: https://0.0.0.0:6443|server: https://docker:6443|' ~/.kube/config"
+    - tests/ipsec-e1/run.sh

@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Copyright (C) 2021-2026 Software Radio Systems Limited
+# SPDX-License-Identifier: BSD-3-Clause-Open-MPI
+
+# CU-UP half of the E1-over-IPsec test. It is the E1AP client, so it dials the CU-CP's
+# headless IPsec service and its readiness probe reports whether the tunnel came up.
+
+fullnameOverride: ocudu-cu-up
+
+f1uService:
+  enabled: false
+e1Service:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+
+ipsec:
+  enabled: true
+  image:
+    repository: ipsec-sidecar
+    tag: ci
+    pullPolicy: Never
+  certSecret: ocudu-cu-up-ipsec
+  certManager:
+    enabled: true
+    issuerRef:
+      name: ipsec-ca
+  localId: ocudu-cu-up.test
+  readinessProbe:
+    enabled: true
+  peers:
+    cucp:
+      id: ocudu-cu-cp.test
+      address: ocudu-cu-cp-ipsec
+  connections:
+    e1:
+      peer: cucp
+      protocol: sctp
+      local: 100.64.20.2
+      remote: 100.64.20.1
+
+config:
+  cu-up-config.yml: |-
+    cu_up:
+      plmn_list:
+        - "99970"
+      e1ap:
+        gateways:
+          - addrs: 100.64.20.1
+            bind_addrs: 100.64.20.2
+
+    log:
+      filename: stdout
+      all_level: warning
+      e1ap_level: info
