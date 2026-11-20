@@ -7,6 +7,7 @@
 
 ### Fixed
 - With `ntp.enabled` the PHC was set to UTC instead of TAI, so the system clock ran 37 s behind
+- With `ntp.enabled` and no reachable NTP server phc2sys exited at start; the PHC is now seeded from the system clock
 
 ## 2.5.0 (2026-10-09)
 

@@ -32,7 +32,8 @@ cleanup() {
 trap 'echo "Received SIGTERM, stopping phc2sys..."; cleanup 0' SIGTERM SIGINT
 
 if [ -n "${NTP_SERVER}" ]; then
-  ntpdate "${NTP_SERVER}"
+  # Without a reachable NTP server the PHC is seeded from the current system clock
+  ntpdate "${NTP_SERVER}" || echo "ntpdate ${NTP_SERVER} failed, seeding the PHC from the system clock"
   # CLOCK_REALTIME is UTC, the PHC carries TAI
   utc_offset=$(awk '$1 == "utc_offset" { print $2 }' /etc/config/linuxptp.cfg)
   phc_ctl "${INTERFACE}" set
