@@ -362,7 +362,17 @@ o1:
   ves:
     host: "onap-smo-ves-collector.onap.svc"
     port: 8443
+    # -- VES collector username. sample1/sample1 are the ONAP VES collector's
+    # lab defaults (onap-smo-lite); set your collector's credentials in production.
     username: "sample1"
+    # -- Existing Secret with key "password" holding the VES collector password
+    # (production). The o1 adapter reads it from a file, so the password is not on
+    # its command line. Create with:
+    # kubectl create secret generic <name> --from-literal=password='...'
+    passwordSecret: ""
+    # -- VES collector password the chart renders into its own Secret when
+    # passwordSecret is empty; the cleartext then sits in the values and in helm's
+    # release metadata. Rendering fails when both are empty.
     password: "sample1"
     scheme: "https"
   o1Adapter:

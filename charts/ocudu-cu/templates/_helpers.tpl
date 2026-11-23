@@ -652,3 +652,17 @@ Otherwise: the chart-created Secret named after the release.
 {{- printf "%s-netconf-ssh-credentials" (include "ocudu-cu.fullname" $) | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Name of the Secret holding the VES collector password (key "password").
+Production: o1.ves.passwordSecret (operator-managed Secret).
+Otherwise: the chart-created Secret named after the release.
+*/}}
+{{- define "ocudu-cu.vesCredentialsSecretName" -}}
+{{- $ves := (.Values.o1).ves | default dict -}}
+{{- if $ves.passwordSecret -}}
+{{- $ves.passwordSecret -}}
+{{- else -}}
+{{- printf "%s-ves-credentials" (include "ocudu-cu.fullname" $) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end }}

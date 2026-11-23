@@ -247,6 +247,20 @@ Otherwise: the chart-created Secret named after the release.
 {{- end }}
 
 {{/*
+Name of the Secret holding the VES collector password (key "password").
+Production: o1.ves.passwordSecret (operator-managed Secret).
+Otherwise: the chart-created Secret named after the release.
+*/}}
+{{- define "ocudu-gnb.vesCredentialsSecretName" -}}
+{{- $ves := (.Values.o1).ves | default dict -}}
+{{- if $ves.passwordSecret -}}
+{{- $ves.passwordSecret -}}
+{{- else -}}
+{{- printf "%s-ves-credentials" (include "ocudu-gnb.fullname" $) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end }}
+
+{{/*
 Name of the headless service that publishes this pod's outer IPsec address.
 A cluster IP service cannot be used: it forwards only the ports it declares, and it
 rewrites addresses, which breaks the peer address detection IKE relies on.
