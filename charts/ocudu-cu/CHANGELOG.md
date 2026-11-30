@@ -35,6 +35,7 @@
 
 - `values-o1.yaml`: the CU-CP advertises the slice sst 1 / sd `11:11:11`, as the gNB chart does. The `GNBCUCPFunction` had no `RRMPolicyRatio`, so the o1 adapter rendered sst 1 with no sd, and NG Setup failed with `slice_not_supported` against a core without that slice. The `GNBCUUPFunction` uses sd `11:11:11` instead of `ff:ff:ff` (no sd)
 - `values-o1.yaml`: the log and the NGAP pcap go to `/var/log/ocudu`, the default `persistence.mountPath`, instead of `/var/log/srs`, which the container does not have. The CU wrote no log file
+- Service names fit in 63 characters: the fullname is cut before the suffix (`-n2`, `-n3`, `-f1c`, `-f1u`, `-o1` and `-metrics`) is added, not after. A fullname longer than 55 characters gave Services that Kubernetes rejects. Shorter names are unchanged
 - The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
 - The comment in `values.yaml` on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it by itself, unless `ipsec.credentialReload.enabled` is false
 - The README listed a fixed `netconf` password for `o1.netconfServer.ssh.password`. The default is empty, and the chart generates a random password

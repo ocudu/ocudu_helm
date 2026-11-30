@@ -6,7 +6,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "ocudu-cu-cp.fullname" . }}-e1
+  name: {{ include "ocudu-cu-cp.suffixedName" (list . "e1") }}
   labels:
     {{- include "ocudu-cu-cp.labels" . | nindent 4 }}
     app.kubernetes.io/component: e1

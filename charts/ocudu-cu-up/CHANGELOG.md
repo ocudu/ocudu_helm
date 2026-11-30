@@ -34,6 +34,7 @@
 ### Fixed
 
 - `values-o1.yaml`: the `GNBCUUPFunction` lists the slice sst 1 / sd `11:11:11`, as the gNB and CU-CP charts do
+- Service names fit in 63 characters: the fullname is cut before the suffix (`-n3`, `-e1`, `-f1u`, `-o1` and `-metrics`) is added, not after. A fullname longer than 55 characters gave Services that Kubernetes rejects. Shorter names are unchanged
 - The README's CNI + ClusterIP example turned on the CU-UP's own `e1Service`. The CU-UP only dials E1 to the CU-CP and listens on nothing on 38462, so that Service pointed at a port nobody serves. The example now leaves it off
 - The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
 - The comment in `values.yaml` on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it by itself, unless `ipsec.credentialReload.enabled` is false

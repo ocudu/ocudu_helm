@@ -27,6 +27,16 @@ Create a default fully qualified app name.
 {{- end }}
 
 {{/*
+"<fullname>-<suffix>" in at most 63 characters, the limit for Service names. The
+fullname is cut, not the suffix, so two names with different suffixes stay distinct.
+Usage: include "ocudu-cu-up.suffixedName" (list . "o1")
+*/}}
+{{- define "ocudu-cu-up.suffixedName" -}}
+{{- $suffix := index . 1 -}}
+{{- printf "%s-%s" (include "ocudu-cu-up.fullname" (index . 0) | trunc (int (sub 62 (len $suffix))) | trimSuffix "-") $suffix -}}
+{{- end }}
+
+{{/*
 The data of each ConfigMap, rendered in one place so that the body and the hash in the
 name always agree.
 */}}
@@ -625,6 +635,6 @@ Otherwise: the chart-created Secret named after the release.
 {{- if $ves.passwordSecret -}}
 {{- $ves.passwordSecret -}}
 {{- else -}}
-{{- printf "%s-ves-credentials" (include "ocudu-cu-up.fullname" $) | trunc 63 | trimSuffix "-" -}}
+{{- include "ocudu-cu-up.suffixedName" (list $ "ves-credentials") -}}
 {{- end -}}
 {{- end }}

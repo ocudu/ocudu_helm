@@ -40,6 +40,7 @@
 
 ### Fixed
 
+- Service names fit in 63 characters: the fullname is cut before the suffix (`-o1`, `-metrics` and `-lb`) is added, not after. A fullname longer than 55 characters gave Services that Kubernetes rejects. Shorter names are unchanged
 - The comment on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it without one unless `ipsec.credentialReload.enabled` is false
 - The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
 - `values-o1.yaml`: bump the o1-adapter image to `20261110_51f00a60`. The adapter runs as PID 1 and ignored SIGTERM, so every pod stop waited the full grace period for SIGKILL; it now exits on SIGTERM

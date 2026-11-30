@@ -37,6 +37,16 @@ If release name contains chart name it will be used as a full name.
 {{- end }}
 
 {{/*
+"<fullname>-<suffix>" in at most 63 characters, the limit for Service names. The
+fullname is cut, not the suffix, so two names with different suffixes stay distinct.
+Usage: include "ocudu-gnb.suffixedName" (list . "o1")
+*/}}
+{{- define "ocudu-gnb.suffixedName" -}}
+{{- $suffix := index . 1 -}}
+{{- printf "%s-%s" (include "ocudu-gnb.fullname" (index . 0) | trunc (int (sub 62 (len $suffix))) | trimSuffix "-") $suffix -}}
+{{- end }}
+
+{{/*
 The data of each ConfigMap, rendered in one place so that the body and the hash in the
 name always agree.
 */}}
@@ -256,7 +266,7 @@ Otherwise: the chart-created Secret named after the release.
 {{- if $ves.passwordSecret -}}
 {{- $ves.passwordSecret -}}
 {{- else -}}
-{{- printf "%s-ves-credentials" (include "ocudu-gnb.fullname" $) | trunc 63 | trimSuffix "-" -}}
+{{- include "ocudu-gnb.suffixedName" (list $ "ves-credentials") -}}
 {{- end -}}
 {{- end }}
 

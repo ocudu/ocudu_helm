@@ -40,6 +40,7 @@
 - `values-o1.yaml`: the cell and its `RRMPolicyRatio` use sd `11:11:11` instead of `ff:ff:ff` (no sd), the slice of the gNB and CU charts
 - `values-o1.yaml`: the `GNBDUFunction` uses gNB ID 1 with 24 bits, as the CU and CU-CP charts do, instead of 411 with 23 bits. The CU-CP refused F1 Setup with `message-not-compatible-with-receiver-state`
 - `values-o1.yaml`: the log and the pcaps go to `/var/log/ocudu`, the default `persistence.mountPath`, instead of `/var/log/srs`, which the container does not have. The DU wrote no log file
+- Service names fit in 63 characters: the fullname is cut before the suffix (`-f1c`, `-f1u`, `-o1` and `-metrics`) is added, not after. A fullname longer than 55 characters gave Services that Kubernetes rejects. Shorter names are unchanged
 - The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
 - `values-o1.yaml`: bump the o1-adapter image to `20261110_51f00a60`. The adapter runs as PID 1 and ignored SIGTERM, so every pod stop waited the full grace period for SIGKILL; it now exits on SIGTERM
 - With `persistence.preserveOldLogs`, the entrypoint printed the new log directory twice

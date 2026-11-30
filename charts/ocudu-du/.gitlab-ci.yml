@@ -70,6 +70,15 @@ helm lint o1:
     CHART_PATH: charts/ocudu-du
     LINT_VALUES_FILE: charts/ocudu-du/values-o1.yaml
 
+# A 63-character fullname, the longest allowed. Names the chart builds from it are
+# truncated, and the lint job fails if two resources of one kind end up with the same name.
+helm lint o1 long name:
+  extends: .helm lint
+  variables:
+    CHART_PATH: charts/ocudu-du
+    LINT_VALUES_FILE: charts/ocudu-du/values-o1.yaml
+    LINT_SET: fullnameOverride=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
 # The default values leave the ipsec sidecar off, so the job above never renders any of it.
 helm lint ipsec:
   extends: .helm lint
@@ -97,6 +106,7 @@ helm sbom:
   needs:
     - job: helm lint
     - job: helm lint o1
+    - job: helm lint o1 long name
     - job: helm lint ipsec
     - job: helm lint usb
 
@@ -108,6 +118,7 @@ helm publish-dev:
   needs:
     - job: helm lint
     - job: helm lint o1
+    - job: helm lint o1 long name
     - job: helm lint ipsec
     - job: helm lint usb
     - job: helm version check

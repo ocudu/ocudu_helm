@@ -6,7 +6,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "ocudu-gnb.fullname" . }}-metrics
+  name: {{ include "ocudu-gnb.suffixedName" (list . "metrics") }}
   labels:
     {{- include "ocudu-gnb.labels" . | nindent 4 }}
     app.kubernetes.io/component: metrics
