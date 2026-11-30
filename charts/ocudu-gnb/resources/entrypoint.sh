@@ -26,12 +26,18 @@
 # Logging Functions
 #==============================================================================
 
-# Report any missing program by name where it is used. 
+# Stop on any missing program, naming it and where it is used. Optional programs
+# are checked with "command -v" where they are used.
 # FD 3 preserves the original stderr so messages survive "2>/dev/null" redirections.
+# The handler runs in a subshell, so it signals the script to exit, and it uses
+# builtins only, so it cannot call itself again.
 exec 3>&2
+trap 'exit 127' USR1
 
 command_not_found_handle() {
-    echo "[ERROR] Required program '$1' not found (in ${FUNCNAME[1]:-main}, line ${BASH_LINENO[0]})" >&3
+    printf '[%(%Y-%m-%d %H:%M:%S)T] [FATAL] Required program %s not found (in %s, line %s)\n' \
+        -1 "'$1'" "${FUNCNAME[1]:-main}" "${BASH_LINENO[0]}" >&3
+    kill -USR1 $$
     return 127
 }
 
@@ -405,8 +411,8 @@ get_mac_for_bdf() {
         mac=$(cat "${sysfs_net}"/*/address 2>/dev/null | head -1)
     fi
 
-    # 2. Via Physical Function — works for DPDK/vfio-pci bound VFs
-    if [ -z "$mac" ]; then
+    # 2. Via Physical Function — works for DPDK/vfio-pci bound VFs (needs ip)
+    if [ -z "$mac" ] && command -v ip >/dev/null; then
         local physfn_link="/sys/bus/pci/devices/${bdf}/physfn"
         if [ -L "$physfn_link" ]; then
             local pf_bdf
@@ -435,7 +441,7 @@ get_mac_for_bdf() {
     fi
 
     # 3. dmesg fallback (requires CAP_SYSLOG on kernels >= 5.8; may fail in restricted containers)
-    if [ -z "$mac" ]; then
+    if [ -z "$mac" ] && command -v dmesg >/dev/null; then
         mac=$(dmesg 2>/dev/null | grep "$bdf" | grep "MAC address:" | tail -n 1 \
             | sed -n 's/.*MAC address: \([0-9a-fA-F:]\+\).*/\1/p')
     fi
@@ -575,14 +581,14 @@ process_and_run_gnb() {
 
     log_info "Starting gNB"
     if [ "$ENABLE_OCUDU_O1" != "true" ]; then
-        exec stdbuf -oL gnb -c "$updated_config"
+        exec stdbuf -oL gnb -c "$updated_config" 3>&-
     fi
 
     # The O1 adapter stops the gNB to apply a configuration change, so with O1 the
     # gNB runs as a child and main starts it again. setsid keeps signals sent to
     # the process group away from it, terminate forwards them once, and stdin
     # stays attached instead of being redirected from /dev/null.
-    setsid stdbuf -oL gnb -c "$updated_config" 0<&0 &
+    setsid stdbuf -oL gnb -c "$updated_config" 0<&0 3>&- &
     gnb_pid=$!
     log_info "gNB started (PID: $gnb_pid)"
     notify_o1_restarted

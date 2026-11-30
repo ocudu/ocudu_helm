@@ -46,6 +46,7 @@
 - `replicaCount` is applied: the Deployment had no `replicas` field
 - With `persistence.preserveOldLogs`, the entrypoint printed the new log directory twice
 - The comments in `values.yaml` on `persistence.preserveOldLogs` ("append mode") and `sriovConfig.extendedResourceName` ("must be manually specified") described the old behavior. Each run's logs go to a new timestamped directory, only with `persistence.enabled`, and the chart adds the SR-IOV request itself
+- The entrypoint stops with an error naming the program when one it needs is missing from the image, instead of starting the gNB from a partly processed config
 
 ## 3.15.0 (2026-10-19)
 
