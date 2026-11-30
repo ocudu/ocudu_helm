@@ -28,6 +28,7 @@
 ### Added
 
 - `o1.ves.caSecret`: a Secret with the VES collector's CA in `ca.crt`, mounted into the o1 adapter, and `o1.ves.insecure` to accept any collector certificate (lab use only). See *Verifying the VES collector* in `docs/o1.md`
+- `o1.registration` and `o1.oamPort`: the o1 adapter sends a PNF registration to the VES collector when it starts, so the SMO mounts the NETCONF server at `o1.oamIpv4Address` and `o1.oamPort`, the port it reaches the SSH endpoint at (`o1.o1Port` when empty). Off by default. The event carries the NETCONF password. `o1.oamPort` needs an o1-adapter image with `--oam_port`. See `docs/o1.md`
 - `ipsec.protectE2`: carry E2 in a tunnel as well, to a RIC-side peer that runs its own IKEv2 endpoint. Add the RIC as a peer with a connection for E2, and point `e2.addrs` and `e2.bind_addrs` at its protected addresses. The `e2` section is then checked like the other protected sections, with a bind address required, and `ipsec.protectE2` is refused without `ipsec.enabled`. Off by default. See `docs/ipsec.md`
 - `networkPolicy.egress.ric`: an egress rule to the near-RT RIC, off by default. It allows SCTP `port` (36421), or only the IKE ports with `ipsec.protectE2`
 - `networkPolicy.ingress.ric`: IKE from the near-RT RIC, off by default and rendered only with `ipsec.protectE2`, so the RIC can start the E2 tunnel too

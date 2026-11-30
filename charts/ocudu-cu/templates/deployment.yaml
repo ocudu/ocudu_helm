@@ -410,6 +410,16 @@ spec:
             - "--oam_ipv4_address"
             - {{ (.Values.o1).oamIpv4Address | quote }}
             {{- end }}
+            {{- if (.Values.o1).oamPort }}
+            - "--oam_port"
+            - {{ (.Values.o1).oamPort | quote }}
+            {{- end }}
+            {{- if (.Values.o1).registration }}
+            # The adapter parses the value with bool(): any non-empty string, "false"
+            # included, turns it on. So the flag is only ever passed as "true".
+            - "--registration"
+            - "true"
+            {{- end }}
             - "--loglevel"
             - {{ (.Values.o1).log_level | default "INFO" | quote }}
             - "--profile"
