@@ -34,10 +34,10 @@ trap 'echo "Received SIGTERM, stopping phc2sys..."; cleanup 0' SIGTERM SIGINT
 if [ -n "${NTP_SERVER}" ]; then
   # Without a reachable NTP server the PHC is seeded from the current system clock
   ntpdate "${NTP_SERVER}" || echo "ntpdate ${NTP_SERVER} failed, seeding the PHC from the system clock"
-  # CLOCK_REALTIME is UTC, the PHC carries TAI
-  utc_offset=$(awk '$1 == "utc_offset" { print $2 }' /etc/config/linuxptp.cfg)
-  phc_ctl "${INTERFACE}" set
-  phc_ctl "${INTERFACE}" adj "${utc_offset:-37}"
+  # CLOCK_REALTIME is UTC, the PHC carries TAI. A single set leaves ptp4l no
+  # window to step the PHC between two writes
+  now=$(date +%s.%N)
+  phc_ctl "${INTERFACE}" set "$(( ${now%.*} + {{ .Values.config.utc_offset | default 37 }} )).${now#*.}"
 fi
 
 # make sure we always get lines promptly
