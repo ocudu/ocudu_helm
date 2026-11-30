@@ -546,7 +546,9 @@ terminate() {
 # Tell the O1 adapter that the gNB has started, clearing a pending restart
 # request so that its health endpoint reports healthy again
 notify_o1_restarted() {
-    if ! curl -sf -o /dev/null --retry 5 --retry-connrefused --retry-delay 1 \
+    # curl is optional: without it the O1 adapter is not notified
+    if ! command -v curl >/dev/null || \
+        ! curl -sf -o /dev/null --retry 5 --retry-connrefused --retry-delay 1 \
         -X POST "http://localhost:${O1_HEALTHCHECK_PORT}/restarted"; then
         log_warn "Could not notify the O1 adapter that the gNB has started"
     fi
