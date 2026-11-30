@@ -98,6 +98,7 @@ The command removes all Kubernetes components associated with the chart.
 | `config.dataset_comparison` | string | `"G.8275.x"` | PTP profile (G.8275.x for telecom) |
 | `config.domainNumber` | string | `"24"` | PTP domain number (0-255) |
 | `config.serverOnly` | string | `"0"` | 0=slave mode, 1=master mode |
+| `config.utc_offset` | string | `"37"` | TAI-UTC offset in seconds; with `ntp.enabled` the PHC is seeded to UTC plus this offset |
 | `config.ts2phc.enabled` | bool | `false` | Enable GNSS synchronization via ts2phc |
 | `ptp4l.authentication.enabled` | bool | `false` | Enable LinuxPTP Authentication TLV configuration |
 | `ptp4l.authentication.existingSecret` | string | `""` | Existing Secret containing the LinuxPTP SA file |
