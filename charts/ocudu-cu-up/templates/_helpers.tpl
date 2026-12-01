@@ -214,7 +214,7 @@ A cluster IP service cannot be used: it forwards only the ports it declares, and
 rewrites addresses, which breaks the peer address detection IKE relies on.
 */}}
 {{- define "ocudu-cu-up.ipsec.serviceName" -}}
-{{- printf "%s-ipsec" (include "ocudu-cu-up.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- include "ocudu-cu-up.suffixedName" (list . "ipsec") -}}
 {{- end -}}
 
 {{/*
@@ -635,6 +635,6 @@ Otherwise: the chart-created Secret named after the release.
 {{- if $ves.passwordSecret -}}
 {{- $ves.passwordSecret -}}
 {{- else -}}
-{{- include "ocudu-cu-up.suffixedName" (list $ "ves-credentials") -}}
+{{- printf "%s-ves-credentials" (include "ocudu-cu-up.fullname" $) -}}
 {{- end -}}
 {{- end }}

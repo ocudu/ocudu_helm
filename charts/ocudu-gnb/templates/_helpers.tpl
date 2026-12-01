@@ -266,7 +266,7 @@ Otherwise: the chart-created Secret named after the release.
 {{- if $ves.passwordSecret -}}
 {{- $ves.passwordSecret -}}
 {{- else -}}
-{{- include "ocudu-gnb.suffixedName" (list $ "ves-credentials") -}}
+{{- printf "%s-ves-credentials" (include "ocudu-gnb.fullname" $) -}}
 {{- end -}}
 {{- end }}
 
@@ -276,7 +276,7 @@ A cluster IP service cannot be used: it forwards only the ports it declares, and
 rewrites addresses, which breaks the peer address detection IKE relies on.
 */}}
 {{- define "ocudu-gnb.ipsec.serviceName" -}}
-{{- printf "%s-ipsec" (include "ocudu-gnb.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- include "ocudu-gnb.suffixedName" (list . "ipsec") -}}
 {{- end -}}
 
 {{/*
