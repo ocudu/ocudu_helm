@@ -422,6 +422,8 @@ spec:
             {{- end }}
             {{- if $registration }}
             - "--registration"
+            - "--source_name"
+            - {{ (.Values.o1).sourceName | default (include "ocudu-cu-up.fullname" .) | quote }}
             {{- end }}
             - "--loglevel"
             - {{ (.Values.o1).log_level | default "INFO" | quote }}
