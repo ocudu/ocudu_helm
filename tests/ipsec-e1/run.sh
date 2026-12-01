@@ -45,9 +45,13 @@ cleanup() {
 
 kind get clusters | grep -qx "$CLUSTER" || kind create cluster --name "$CLUSTER" --wait 120s
 trap cleanup EXIT
+# Never act on whatever context is current: with the cluster reused, that can be any cluster.
+# The context's cluster entry keeps CI's patched API server address.
+kubectl() { command kubectl --context "kind-$CLUSTER" "$@"; }
+helm() { command helm --kube-context "kind-$CLUSTER" "$@"; }
 # Inside a pod, as on a Kubernetes CI runner, kubectl and helm otherwise fall back to the
 # pod's own namespace, which does not exist in kind.
-kubectl config set-context --current --namespace=default
+command kubectl config set-context "kind-$CLUSTER" --namespace=default
 
 log "images"
 docker build -q -t ipsec-sidecar:ci images/ipsec-sidecar
@@ -67,6 +71,8 @@ kubectl apply -f $DIR/issuer.yaml
 kubectl wait --for=condition=Ready certificate/ipsec-ca --timeout="$TIMEOUT"
 
 log "charts"
+# A reused cluster runs pods from the previous run, and fixed image tags do not roll them.
+helm uninstall --ignore-not-found --wait ocudu-cu-cp ocudu-cu-up
 for c in cu-cp cu-up; do
     helm upgrade --install ocudu-$c charts/ocudu-$c -f $DIR/$c-values.yaml --set image.tag="$CU_IMAGE_TAG"
 done
