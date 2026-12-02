@@ -27,6 +27,7 @@
 - Default `config`: every pcap writes to `persistence.mountPath`
 - ConfigMaps, including the IPsec one, are immutable and their names end in a hash of their data, so a config change creates a new ConfigMap and rolls the pod, and a live edit is rejected. Roll back with `helm rollback`; `configmap.*.nameOverride` keeps a fixed, mutable ConfigMap
 - `values-o1.yaml`: bump the netconf-server image to `20261201_602979a6`, which saves and loads the running config for `o1.netconfServer.persistence`. With TLS, the self-signed client cert now has `CN=o1-admin` instead of `root`, and only that CN gets full NACM access: `root` is no longer the NACM recovery user. Reissue an operator-provided `client.crt` with `CN=o1-admin`, or the o1 adapter's writes fail with `access-denied`. See `docs/o1.md`
+- `values-o1.yaml`: `o1Config` no longer sets `enable_json` and `enable_log` on the `GNBCUUPFunction`, only on the `GNBCUCPFunction`. The netconf-server `20261201_602979a6` accepts them only on the CU-CP when one is present, and refuses to load the old config. Remove them from the CU-UP in your own `o1Config` too
 - Services set `ipFamilyPolicy: PreferDualStack` (`network.ipFamilyPolicy`), so they get both address families on a dual-stack cluster and one on a single-stack cluster. The IPsec Service is unchanged; `""` restores the cluster default
 
 ### Fixed

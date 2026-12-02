@@ -609,12 +609,5 @@ o1Config:
             </localAddress>
           </attributes>
         </EP_F1U>
-
-        <ocudu_gnbcuupfunction_extensions xmlns="urn:ocudu-gnbcuupfunction-extension:1.0">
-          <ocudu_metrics_extensions>
-            <enable_json>false</enable_json>
-            <enable_log>false</enable_log>
-          </ocudu_metrics_extensions>
-        </ocudu_gnbcuupfunction_extensions>
       </GNBCUUPFunction>
     </ManagedElement>
