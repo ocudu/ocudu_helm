@@ -71,7 +71,14 @@ ptp4l[123.456]: rms 25 max 45 freq +1234 +/- 12 delay 150 +/- 10
 The ptp4l container also logs port state, parent, grandmaster and timeout
 events, and a status line every 60 seconds:
 ```
-ptp4l monitor: status SLAVE offset -3.0 ns path delay 512.0 ns parent 001122.fffe.334455-1 grandmaster 001122.fffe.334466 class 6 announce timeouts 0 sync timeouts 0
+ptp4l monitor: status SLAVE offset -3.0 ns path delay 512.0 ns parent 001122.fffe.334455-1 grandmaster 001122.fffe.334466 class 6 announce timeouts 0 sync timeouts 0 unexpected Sync 0 Follow_Up 0 Announce 0
+```
+
+ptp4l drops Sync and Follow_Up messages that do not come from its parent
+without logging them. The monitor compares the received message counts with
+the configured `logSyncInterval` and `logAnnounceInterval` and logs any surplus:
+```
+ptp4l monitor: unexpected Sync messages: 68 in 2.1 s, 34 expected
 ```
 
 ## Uninstalling the Chart

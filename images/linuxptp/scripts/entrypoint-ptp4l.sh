@@ -58,21 +58,42 @@ log_increase() {
   log "$1 +$(($3 - $2)) (total $3)"
 }
 
+# count_excess <name> <previous> <current> <seconds> <log interval>
+# ptp4l drops Sync and Follow_Up from any source other than its parent without
+# logging them, but counts every received message. Logs when more messages
+# arrived than the configured interval allows and sets EXCESS to the surplus.
+count_excess() {
+  local expected received limit
+  EXCESS=0
+  [[ "$2" =~ ^[0-9]+$ && "$3" =~ ^[0-9]+$ && "$5" =~ ^-?[0-9]+$ ]] || return 0
+  received=$(($3 - $2))
+  expected=$(echo "$4 * 2^(0 - ($5))" | bc -l)
+  limit=$(echo "$expected * 1.125 + 2" | bc -l)
+  compare "$received" '>' "$limit" || return 0
+  printf -v EXCESS '%.0f' "$(echo "$received - $expected" | bc -l)"
+  log "unexpected $1 messages: $received in $(printf '%.1f' "$4") s," \
+    "$(printf '%.0f' "$expected") expected"
+}
+
 # ALIVE_FILE: ptp4l answers management requests (liveness).
 # HEALTH_FILE: ptp4l is synchronized within the offset and path delay limits
 # (startup and readiness).
-# Port state, parent, grandmaster, receipt timeouts and health changes are
-# logged when they happen, with a status line every STATUS_INTERVAL seconds.
-# With several interfaces the first port is reported.
+# Port state, parent, grandmaster, receipt timeouts, unexpected messages and
+# health changes are logged when they happen, with a status line every
+# STATUS_INTERVAL seconds. With several interfaces the first port is reported.
 monitor() {
   local misses=0 healthy=0 next_status=0
   local reply state offset delay parent gm class announce sync reason
+  local now seconds log_sync log_announce rx_sync rx_fup rx_announce
   local prev_state="" prev_parent="" prev_gm="" prev_class=""
-  local prev_announce="" prev_sync=""
+  local prev_announce="" prev_sync="" prev_now=""
+  local prev_rx_sync="" prev_rx_fup="" prev_rx_announce=""
+  local extra_sync=0 extra_fup=0 extra_announce=0
   while true; do
     reply=$(pmc -u -b 0 -f /etc/config/linuxptp.cfg 'GET PORT_DATA_SET' \
       'GET CURRENT_DATA_SET' 'GET PARENT_DATA_SET' 'GET PORT_SERVICE_STATS_NP' \
-      2>/dev/null) || true
+      'GET PORT_STATS_NP' 2>/dev/null) || true
+    now=${EPOCHREALTIME/,/.}
     state=$(field "$reply" portState)
     offset=$(field "$reply" offsetFromMaster)
     delay=$(field "$reply" meanPathDelay)
@@ -81,6 +102,11 @@ monitor() {
     class=$(field "$reply" 'gm\.ClockClass')
     announce=$(field "$reply" announce_timeout)
     sync=$(field "$reply" sync_timeout)
+    log_sync=$(field "$reply" logSyncInterval)
+    log_announce=$(field "$reply" logAnnounceInterval)
+    rx_sync=$(field "$reply" rx_Sync)
+    rx_fup=$(field "$reply" rx_Follow_Up)
+    rx_announce=$(field "$reply" rx_Announce)
 
     if [[ -n "$state" ]]; then
       (( misses < ALIVE_MAX_MISSES )) || log "ptp4l answers management requests again"
@@ -99,6 +125,18 @@ monitor() {
     if [[ "$prev_state" == SLAVE || "$prev_state" == UNCALIBRATED ]]; then
       log_increase "announce timeouts" "$prev_announce" "$announce"
       log_increase "sync timeouts" "$prev_sync" "$sync"
+    fi
+    # Only one master sends to a synchronizing port, at the configured rate.
+    if [[ ( "$prev_state" == SLAVE || "$prev_state" == UNCALIBRATED ) &&
+          ( "$state" == SLAVE || "$state" == UNCALIBRATED ) &&
+          "$parent" == "$prev_parent" && -n "$prev_now" ]]; then
+      seconds=$(echo "$now - $prev_now" | bc -l)
+      count_excess Sync "$prev_rx_sync" "$rx_sync" "$seconds" "$log_sync"
+      extra_sync=$((extra_sync + EXCESS))
+      count_excess Follow_Up "$prev_rx_fup" "$rx_fup" "$seconds" "$log_sync"
+      extra_fup=$((extra_fup + EXCESS))
+      count_excess Announce "$prev_rx_announce" "$rx_announce" "$seconds" "$log_announce"
+      extra_announce=$((extra_announce + EXCESS))
     fi
     log_change "port state" "$prev_state" "$state"
     log_change "parent" "$prev_parent" "$parent"
@@ -135,12 +173,22 @@ monitor() {
     prev_class=${class:-$prev_class}
     prev_announce=${announce:-$prev_announce}
     prev_sync=${sync:-$prev_sync}
+    # Counters are compared only between two consecutive replies
+    if [[ -n "$state" ]]; then
+      prev_now=$now
+      prev_rx_sync=$rx_sync
+      prev_rx_fup=$rx_fup
+      prev_rx_announce=$rx_announce
+    else
+      prev_now=""
+    fi
 
     if [[ -n "$prev_state" ]] && (( SECONDS >= next_status )); then
       if [[ -n "$state" ]]; then
         log "status $state offset ${offset:--} ns path delay ${delay:--} ns" \
           "parent ${parent:--} grandmaster ${gm:--} class ${class:--}" \
-          "announce timeouts ${announce:--} sync timeouts ${sync:--}"
+          "announce timeouts ${announce:--} sync timeouts ${sync:--}" \
+          "unexpected Sync $extra_sync Follow_Up $extra_fup Announce $extra_announce"
       else
         log "status no management reply"
       fi
