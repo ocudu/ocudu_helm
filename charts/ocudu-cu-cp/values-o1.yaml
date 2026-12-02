@@ -523,6 +523,22 @@ o1Config:
           </tceIDMappingInfoList>
         </attributes>
 
+        <RRMPolicyRatio xmlns="urn:3gpp:sa5:_3gpp-nr-nrm-rrmpolicy">
+          <id>rrm_policy1</id>
+          <attributes>
+            <resourceType>DRB</resourceType>
+            <rRMPolicyMemberList>
+              <mcc>001</mcc>
+              <mnc>01</mnc>
+              <sd>11:11:11</sd>
+              <sst>1</sst>
+            </rRMPolicyMemberList>
+            <rRMPolicyMaxRatio>100</rRMPolicyMaxRatio>
+            <rRMPolicyMinRatio>0</rRMPolicyMinRatio>
+            <rRMPolicyDedicatedRatio>0</rRMPolicyDedicatedRatio>
+          </attributes>
+        </RRMPolicyRatio>
+
         <EP_NgC xmlns="urn:3gpp:sa5:_3gpp-nr-nrm-ep">
           <id>ngc1</id>
           <attributes>

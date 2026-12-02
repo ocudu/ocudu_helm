@@ -537,8 +537,8 @@ o1Config:
       <GNBDUFunction xmlns="urn:3gpp:sa5:_3gpp-nr-nrm-gnbdufunction">
         <id>du1</id>
         <attributes>
-          <gNBId>411</gNBId>
-          <gNBIdLength>23</gNBIdLength>
+          <gNBId>1</gNBId>
+          <gNBIdLength>24</gNBIdLength>
           <gNBDUId>3</gNBDUId>
           <priorityLabel>1</priorityLabel>
         </attributes>
@@ -552,7 +552,7 @@ o1Config:
               <rRMPolicyMemberList>
                 <mcc>001</mcc>
                 <mnc>01</mnc>
-                <sd>ff:ff:ff</sd>
+                <sd>11:11:11</sd>
                 <sst>1</sst>
               </rRMPolicyMemberList>
               <rRMPolicyMaxRatio>100</rRMPolicyMaxRatio>
@@ -567,7 +567,7 @@ o1Config:
             <pLMNInfoList>
               <mcc>001</mcc>
               <mnc>01</mnc>
-              <sd>ff:ff:ff</sd>
+              <sd>11:11:11</sd>
               <sst>1</sst>
             </pLMNInfoList>
             <nPNIdentityList>
@@ -636,7 +636,7 @@ o1Config:
         <ocudu_gnbdufunction_extensions xmlns="urn:ocudu-gnbdufunction-extension:1.0">
 
           <ocudu_log_extensions>
-            <filename>/var/log/srs/du.log</filename>
+            <filename>/var/log/ocudu/du.log</filename>
             <all_level>warning</all_level>
           </ocudu_log_extensions>
 
@@ -656,15 +656,15 @@ o1Config:
           <ocudu_pcap_extensions>
             <mac>
               <enable>false</enable>
-              <filename>/var/log/srs/du_mac.pcap</filename>
+              <filename>/var/log/ocudu/du_mac.pcap</filename>
             </mac>
             <f1ap>
               <enable>false</enable>
-              <filename>/var/log/srs/du_f1ap.pcap</filename>
+              <filename>/var/log/ocudu/du_f1ap.pcap</filename>
             </f1ap>
             <f1u>
               <enable>false</enable>
-              <filename>/var/log/srs/du_f1u.pcap</filename>
+              <filename>/var/log/ocudu/du_f1u.pcap</filename>
             </f1u>
           </ocudu_pcap_extensions>
 

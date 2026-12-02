@@ -32,6 +32,7 @@
 
 ### Fixed
 
+- `values-o1.yaml`: the CU-CP advertises the slice sst 1 / sd `11:11:11`, as the gNB chart does. The `GNBCUCPFunction` had no `RRMPolicyRatio`, so the o1 adapter rendered sst 1 with no sd, and NG Setup failed with `slice_not_supported` against a core without that slice
 - The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
 - The comment in `values.yaml` on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it by itself, unless `ipsec.credentialReload.enabled` is false
 - The README said the entrypoint waits 30s for the O1 config; `CONFIG_CREATE_TIMEOUT` is 120s. It showed `{{}}` as the default of `ipsec.peers` and `ipsec.connections`, which are `{}`, and `false` for `o1.enable_ocudu_o1`, which is absent from `values.yaml`

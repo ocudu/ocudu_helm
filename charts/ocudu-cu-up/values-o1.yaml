@@ -490,6 +490,12 @@ o1Config:
           <gNBCUUPId>1</gNBCUUPId>
           <gNBId>1</gNBId>
           <gNBIdLength>24</gNBIdLength>
+          <pLMNInfoList>
+            <mcc>001</mcc>
+            <mnc>01</mnc>
+            <sd>11:11:11</sd>
+            <sst>1</sst>
+          </pLMNInfoList>
         </attributes>
 
         <EP_E1 xmlns="urn:3gpp:sa5:_3gpp-nr-nrm-ep">
