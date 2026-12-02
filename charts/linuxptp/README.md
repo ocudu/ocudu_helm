@@ -104,7 +104,7 @@ The command removes all Kubernetes components associated with the chart.
 |-----------|------|---------|-------------|
 | `interfaceNameList` | string | `"ens3f1np1"` | **REQUIRED**: Semicolon-separated list of PTP-capable network interfaces |
 | `image.repository` | string | `"registry.gitlab.com/ocudu/ocudu_elements/ocudu_helm/linuxptp"` | Container image repository |
-| `image.tag` | string | `"v4.4_2.3.0"` | Image tag (default: chart appVersion) |
+| `image.tag` | string | `"v4.4_2.4.0"` | Image tag (default: chart appVersion) |
 | `nodeSelector` | object | `{}` | **RECOMMENDED**: Target nodes with PTP-capable NICs |
 | `tolerations` | list | See values.yaml | Tolerations for scheduling (allows master nodes) |
 | `resources` | object | `{}` | CPU/memory limits and requests |
