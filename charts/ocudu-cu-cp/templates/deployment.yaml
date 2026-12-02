@@ -353,6 +353,12 @@ spec:
           {{- if and $registration (not (regexMatch `^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$` (toString (.Values.o1).oamIpv4Address))) }}
           {{- fail "o1.registration needs o1.oamIpv4Address set to the IPv4 address the SMO reaches the NETCONF server at" }}
           {{- end }}
+          {{- $oamPort := (.Values.o1).oamPort }}
+          {{- if not (or (kindIs "invalid" $oamPort) (eq (toString $oamPort) "")) }}
+          {{- if not (and (regexMatch `^[1-9][0-9]{0,4}$` (toString $oamPort)) (le (atoi (toString $oamPort)) 65535)) }}
+          {{- fail "o1.oamPort must be an integer from 1 to 65535" }}
+          {{- end }}
+          {{- end }}
           {{- if ((.Values.o1).netconfServer.ssh).hostKeySecret }}
           env:
             - name: LOGNAME
@@ -411,12 +417,12 @@ spec:
             - "--oam_ipv4_address"
             - {{ (.Values.o1).oamIpv4Address | quote }}
             {{- end }}
-            {{- if (.Values.o1).oamPort }}
-            - "--oam_port"
-            - {{ (.Values.o1).oamPort | quote }}
-            {{- end }}
             {{- if $registration }}
             - "--registration"
+            {{- if not (or (kindIs "invalid" $oamPort) (eq (toString $oamPort) "")) }}
+            - "--oam_port"
+            - {{ $oamPort | quote }}
+            {{- end }}
             - "--source_name"
             - {{ (.Values.o1).sourceName | default (include "ocudu-cu-cp.fullname" .) | quote }}
             {{- end }}
