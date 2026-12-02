@@ -128,6 +128,14 @@ spec:
             items:
               - key: password
                 path: password
+        {{- if ((.Values.o1).ves).caSecret }}
+        - name: ves-ca
+          secret:
+            secretName: {{ ((.Values.o1).ves).caSecret }}
+            items:
+              - key: ca.crt
+                path: ca.crt
+        {{- end }}
         {{- else }}
         - name: config-volume
           configMap:
@@ -334,13 +342,6 @@ spec:
           {{- if not (or $netconfSshUser (.Values.o1).netconfServer.tls.enabled) }}
           {{- fail "o1.netconfServer.ssh.username is required unless o1.netconfServer.tls.enabled is true: without it the o1 adapter falls back to root/root, which the netconf-server image does not accept" }}
           {{- end }}
-          {{- if ((.Values.o1).netconfServer.ssh).hostKeySecret }}
-          env:
-            # Verifying the host key makes the adapter read an ssh_config, which looks up
-            # the login name; the pod's uid has no passwd entry in the adapter image.
-            - name: LOGNAME
-              value: o1-adapter
-          {{- end }}
           {{- if $adapterFileLog }}
           # Tee the adapter's output onto the shared log volume. The adapter timestamps
           # its own lines, so they are copied verbatim. Handing the flags to the shell as
@@ -379,6 +380,13 @@ spec:
             - "/etc/ves-password/password"
             - "--ves_scheme"
             - {{ (.Values.o1).ves.scheme | quote }}
+            {{- if ((.Values.o1).ves).caSecret }}
+            - "--ves_ca_file"
+            - "/etc/ves-ca/ca.crt"
+            {{- end }}
+            {{- if ((.Values.o1).ves).insecure }}
+            - "--ves_insecure"
+            {{- end }}
             - "--ws_host"
             - {{ (.Values.o1).ws.host | quote }}
             - "--ws_port"
@@ -403,9 +411,12 @@ spec:
             - "/etc/netconf-tls-client"
             {{- end }}
             {{- if ((.Values.o1).netconfServer.ssh).hostKeySecret }}
-            - "--netconf_hostkey_verify"
             - "--netconf_known_hosts"
             - "/etc/netconf-ssh/known_hosts"
+            {{- else if not (.Values.o1).netconfServer.tls.enabled }}
+            # Without hostKeySecret the netconf-server generates its host key at start, so
+            # there is nothing to verify it against.
+            - "--netconf_no_hostkey_verify"
             {{- end }}
           volumeMounts:
             - name: o1-cu-cp-config
@@ -434,6 +445,11 @@ spec:
             - name: ves-password
               mountPath: /etc/ves-password
               readOnly: true
+            {{- if ((.Values.o1).ves).caSecret }}
+            - name: ves-ca
+              mountPath: /etc/ves-ca
+              readOnly: true
+            {{- end }}
         - name: netconf-server
           securityContext:
             {{- toYaml (.Values.o1).netconfServer.securityContext | nindent 12 }}

@@ -454,6 +454,11 @@ o1:
     # -- VES collector password the chart renders into its own Secret when
     # passwordSecret is empty. With O1 enabled, rendering fails when both are empty.
     password: ""
+    # -- Secret with key "ca.crt", the CA that signed the VES collector's certificate.
+    # If empty, the o1 adapter checks it against its image's system CA store.
+    caSecret: ""
+    # -- Accept any VES collector certificate (lab use only)
+    insecure: false
   netconfServer:
     tls:
       # -- Enable NETCONF-over-TLS endpoint on port 6513 (alongside the default SSH endpoint on o1Port)
