@@ -66,6 +66,7 @@ count_excess() {
   local expected received limit
   EXCESS=0
   [[ "$2" =~ ^[0-9]+$ && "$3" =~ ^[0-9]+$ && "$5" =~ ^-?[0-9]+$ ]] || return 0
+  compare "$4" '>' 0 || return 0
   received=$(($3 - $2))
   expected=$(echo "$4 * 2^(0 - ($5))" | bc -l)
   limit=$(echo "$expected * 1.125 + 2" | bc -l)
@@ -93,7 +94,8 @@ monitor() {
     reply=$(pmc -u -b 0 -f /etc/config/linuxptp.cfg 'GET PORT_DATA_SET' \
       'GET CURRENT_DATA_SET' 'GET PARENT_DATA_SET' 'GET PORT_SERVICE_STATS_NP' \
       'GET PORT_STATS_NP' 2>/dev/null) || true
-    now=${EPOCHREALTIME/,/.}
+    # Uptime is monotonic; the wall clock is stepped by phc2sys
+    read -r now _ < /proc/uptime
     state=$(field "$reply" portState)
     offset=$(field "$reply" offsetFromMaster)
     delay=$(field "$reply" meanPathDelay)

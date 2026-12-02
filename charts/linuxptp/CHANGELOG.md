@@ -4,7 +4,7 @@
 
 ### Added
 - `config.utc_offset`, rendered into the ptp4l configuration
-- ptp4l log lines for Sync, Follow_Up and Announce messages above the configured rate, which ptp4l drops silently when they do not come from the parent
+- ptp4l log lines for Sync, Follow_Up and Announce messages above the configured rate; ptp4l drops Sync and Follow_Up from other sources without logging them
 
 ### Fixed
 - With `ntp.enabled` the PHC was set to UTC instead of TAI, so the system clock ran 37 s behind

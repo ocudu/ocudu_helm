@@ -75,8 +75,9 @@ ptp4l monitor: status SLAVE offset -3.0 ns path delay 512.0 ns parent 001122.fff
 ```
 
 ptp4l drops Sync and Follow_Up messages that do not come from its parent
-without logging them. The monitor compares the received message counts with
-the configured `logSyncInterval` and `logAnnounceInterval` and logs any surplus:
+without logging them. The monitor compares the received Sync, Follow_Up and
+Announce counts with the configured `logSyncInterval` and `logAnnounceInterval`
+and logs a surplus of more than 12.5 % plus 2 messages per poll:
 ```
 ptp4l monitor: unexpected Sync messages: 68 in 2.1 s, 34 expected
 ```
