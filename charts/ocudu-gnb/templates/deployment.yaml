@@ -485,9 +485,9 @@ spec:
             - "--oam_port"
             - {{ $oamPort | quote }}
             {{- end }}
+            {{- end }}
             - "--source_name"
             - {{ .Values.o1.sourceName | default (include "ocudu-gnb.fullname" .) | quote }}
-            {{- end }}
             - "--loglevel"
             - {{ .Values.o1.log_level | default "INFO" | quote }}
             - "--config"

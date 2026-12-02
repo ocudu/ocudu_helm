@@ -363,8 +363,8 @@ o1:
   # @default -- o1Port
   oamPort: ""
   # -- Name the PNF registration announces: the SMO mounts the NETCONF server under it,
-  # and the adapter's alarms carry it as sourceName. Unique per SMO. Passed only with
-  # registration.
+  # and the adapter's alarms carry it as sourceName. Unique per SMO. Passed whenever O1
+  # is enabled.
   # @default -- the release's full name
   sourceName: ""
   # -- O1 adapter log level: CRITICAL, FATAL, ERROR, WARN, WARNING, INFO, DEBUG or NOTSET.
