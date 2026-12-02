@@ -84,6 +84,40 @@ O1 mode configmap (values.o1Config)
 {{- end }}
 
 {{/*
+O-RU provisioning profile for the o1 adapter (values.o1.ru.provision). Rendered as JSON,
+which the adapter reads as YAML: toYaml leaves a MAC such as 11:22:33:44:55:66 unquoted,
+and the adapter's YAML 1.1 parser reads that as a base-60 integer.
+*/}}
+{{- define "ocudu-du.ruProvisionData" -}}
+ru-provision.yaml: {{ .Values.o1.ru.provision | toPrettyJson | quote }}
+{{- end }}
+
+{{/*
+Checks o1.ru, the O-RU M-Plane session. Fails at render what the o1 adapter would only refuse
+at start, in a restart loop.
+*/}}
+{{- define "ocudu-du.o1.ru.validate" -}}
+{{- $ru := (.Values.o1).ru | default dict }}
+{{- if $ru.enabled }}
+{{- if not (.Values.o1).enable_ocudu_o1 }}
+{{- fail "o1.ru.enabled needs o1.enable_ocudu_o1: true: the M-Plane session runs in the o1 adapter, which runs only with O1" }}
+{{- end }}
+{{- range $key := list "host" "username" "passwordSecret" }}
+{{- if not (index $ru $key) }}
+{{- fail (printf "o1.ru.%s is required when o1.ru.enabled is true" $key) }}
+{{- end }}
+{{- end }}
+{{- if not (has $ru.role (list "sudo" "hybrid-odu")) }}
+{{- fail (printf "o1.ru.role must be sudo or hybrid-odu, not %v" $ru.role) }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- define "ocudu-du.ruProvisionConfigmapName" -}}
+{{- include "ocudu-du.hashedConfigmapName" (dict "root" . "suffix" "ru-provision" "data" (include "ocudu-du.ruProvisionData" .)) }}
+{{- end }}
+
+{{/*
 Entrypoint script configmap
 */}}
 {{- define "ocudu-du.entrypointConfigmapName" -}}

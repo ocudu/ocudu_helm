@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause-Open-MPI
 
 {{- include "ocudu-gnb.requireResources" . }}
+{{- include "ocudu-gnb.o1.ru.validate" . }}
 {{- include "ocudu-gnb.requireWritablePaths" . }}
 apiVersion: apps/v1
 kind: Deployment
@@ -135,6 +136,29 @@ spec:
             items:
               - key: ca.crt
                 path: ca.crt
+        {{- end }}
+        {{- with .Values.o1.ru }}
+        {{- if .enabled }}
+        - name: ru-ssh-password
+          secret:
+            secretName: {{ .passwordSecret }}
+            items:
+              - key: password
+                path: password
+        {{- if .knownHostsSecret }}
+        - name: ru-ssh-known-hosts
+          secret:
+            secretName: {{ .knownHostsSecret }}
+            items:
+              - key: known_hosts
+                path: known_hosts
+        {{- end }}
+        {{- if .provision }}
+        - name: ru-provision
+          configMap:
+            name: {{ include "ocudu-gnb.ruProvisionConfigmapName" $ }}
+        {{- end }}
+        {{- end }}
         {{- end }}
         {{- else }}
         - name: config-volume
@@ -514,6 +538,44 @@ spec:
             # there is nothing to verify it against.
             - "--netconf_no_hostkey_verify"
             {{- end }}
+            {{- with .Values.o1.ru }}
+            {{- if .enabled }}
+            - "--ru_supervise"
+            - "--ru_netconf_host"
+            - {{ .host | quote }}
+            - "--ru_netconf_port"
+            - {{ .port | quote }}
+            - "--ru_netconf_username"
+            - {{ .username | quote }}
+            - "--ru_netconf_password_file"
+            - "/etc/ru-ssh-password/password"
+            {{- if .knownHostsSecret }}
+            - "--ru_known_hosts"
+            - "/etc/ru-ssh/known_hosts"
+            {{- else }}
+            - "--ru_no_hostkey_verify"
+            {{- end }}
+            - "--ru_role"
+            - {{ .role | quote }}
+            - "--ru_supervision_interval"
+            - {{ .supervisionInterval | quote }}
+            - "--ru_supervision_guard"
+            - {{ .supervisionGuard | quote }}
+            - "--ru_sync_timeout"
+            - {{ .syncTimeout | quote }}
+            {{- if eq .role "hybrid-odu" }}
+            - "--ru_interface_timeout"
+            - {{ .interfaceTimeout | quote }}
+            {{- end }}
+            {{- if .pm }}
+            - "--ru_pm"
+            {{- end }}
+            {{- if .provision }}
+            - "--ru_provision_config"
+            - "/etc/ru-provision/ru-provision.yaml"
+            {{- end }}
+            {{- end }}
+            {{- end }}
           volumeMounts:
             - name: o1-gnb-config
               mountPath: /etc/config
@@ -545,6 +607,23 @@ spec:
             - name: ves-ca
               mountPath: /etc/ves-ca
               readOnly: true
+            {{- end }}
+            {{- with .Values.o1.ru }}
+            {{- if .enabled }}
+            - name: ru-ssh-password
+              mountPath: /etc/ru-ssh-password
+              readOnly: true
+            {{- if .knownHostsSecret }}
+            - name: ru-ssh-known-hosts
+              mountPath: /etc/ru-ssh
+              readOnly: true
+            {{- end }}
+            {{- if .provision }}
+            - name: ru-provision
+              mountPath: /etc/ru-provision
+              readOnly: true
+            {{- end }}
+            {{- end }}
             {{- end }}
         - name: netconf-server
           securityContext:

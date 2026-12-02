@@ -13,6 +13,18 @@ immutable: true
 {{- end }}
 data:
   {{- include "ocudu-du.o1ConfigData" . | nindent 2 }}
+{{- if and ((.Values.o1).ru).enabled ((.Values.o1).ru).provision }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ocudu-du.ruProvisionConfigmapName" . }}
+  labels:
+    {{- include "ocudu-du.labels" . | nindent 4 }}
+immutable: true
+data:
+  {{- include "ocudu-du.ruProvisionData" . | nindent 2 }}
+{{- end }}
 {{- else }}
 apiVersion: v1
 kind: ConfigMap

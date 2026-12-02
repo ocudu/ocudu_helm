@@ -459,6 +459,55 @@ o1:
     caSecret: ""
     # -- Accept any VES collector certificate (lab use only)
     insecure: false
+  # O-RAN M-Plane session from the o1 adapter to the O-RU (WG4 M-Plane). The adapter
+  # connects out to the O-RU's NETCONF server, keeps its supervision watchdog fed,
+  # reconnects on failure and mirrors the O-RU's faults as alarms over VES.
+  # With `provision` it configures the O-RU on every connect and activates the carriers
+  # once the O-RU reports sync-state LOCKED. See "O-RU M-Plane session" in
+  # https://gitlab.com/ocudu/ocudu_elements/ocudu_helm/-/blob/main/docs/o1.md
+  ru:
+    # -- Run the M-Plane session (adapter flag --ru_supervise)
+    enabled: false
+    # -- O-RU NETCONF server address. The pod needs a route to it; with
+    # networkPolicy.enabled, allow it with networkPolicy.egress.custom.
+    host: ""
+    # -- O-RU NETCONF server port
+    port: 830
+    # -- O-RU NETCONF user
+    username: ""
+    # -- Existing Secret with key "password" holding the O-RU NETCONF password, mounted
+    # into the o1 adapter and read with --ru_netconf_password_file.
+    # Create with: kubectl create secret generic <name> --from-literal=password='...'
+    passwordSecret: ""
+    # -- Existing Secret with key "known_hosts" holding the O-RU's SSH host key, as
+    # "[<host>]:<port> <type> <key>". If empty, the adapter does not verify the O-RU
+    # (--ru_no_hostkey_verify, lab use only).
+    # Create with: kubectl create secret generic <name> --from-file=known_hosts=./known_hosts
+    knownHostsSecret: ""
+    # -- Account role the adapter acts as on the O-RU: sudo or hybrid-odu
+    # (O-RAN WG4 M-Plane, Table 6.5-1). With hybrid-odu the adapter does not create the
+    # O-RU's VLAN interface; the management plane must.
+    role: sudo
+    # -- o-ran-supervision notification interval, in seconds. Set it to the O-RU's
+    # interval, or the session reports supervision failure (alarm 1004) every cycle.
+    supervisionInterval: 60
+    # -- Seconds the O-RU waits past supervisionInterval for the next watchdog reset before
+    # it treats the session as lost (o-ran-supervision guard timer overhead)
+    supervisionGuard: 10
+    # -- Seconds to wait for sync-state LOCKED before leaving the carriers inactive
+    # (0 reads the state once)
+    syncTimeout: 300
+    # -- With role hybrid-odu: seconds to wait for the management plane to create the O-RU's
+    # VLAN interface before provisioning is left to the next connect (0 reads it once)
+    interfaceTimeout: 300
+    # -- Configure and activate the O-RU's performance measurements on every connect
+    # (--ru_pm). The results go northbound only to a PM job the SMO configured.
+    pm: false
+    # -- O-RU configuration the adapter applies on every connect (--ru_provision_config):
+    # sections interface, processing, endpoint, carrier and the optional tdd, activation
+    # and pm. Its values must match the gNB's ru_ofh config. Empty: the adapter
+    # supervises the O-RU but does not configure it.
+    provision: {}
   netconfServer:
     tls:
       # -- Enable NETCONF-over-TLS endpoint on port 6513 (alongside the default SSH endpoint on o1Port)

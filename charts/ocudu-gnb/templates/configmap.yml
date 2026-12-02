@@ -13,6 +13,18 @@ immutable: true
 {{- end }}
 data:
   {{- include "ocudu-gnb.o1ConfigData" . | nindent 2 }}
+{{- if and (.Values.o1.ru).enabled (.Values.o1.ru).provision }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ocudu-gnb.ruProvisionConfigmapName" . }}
+  labels:
+    {{- include "ocudu-gnb.labels" . | nindent 4 }}
+immutable: true
+data:
+  {{- include "ocudu-gnb.ruProvisionData" . | nindent 2 }}
+{{- end }}
 {{- else }}
 apiVersion: v1
 kind: ConfigMap
