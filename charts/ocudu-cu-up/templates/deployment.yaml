@@ -347,17 +347,18 @@ spec:
           resources:
             {{- toYaml (.Values.o1).o1Adapter.resources | nindent 12 }}
           {{- $netconfSshUser := ((.Values.o1).netconfServer.ssh).username }}
-          {{- $registration := (.Values.o1).registration | default false }}
-          {{- if not (kindIs "bool" $registration) }}
+          {{- $registration := (.Values.o1).registration }}
+          {{- if not (or (kindIs "invalid" $registration) (kindIs "bool" $registration)) }}
           {{- fail "o1.registration must be a boolean: true or false, without quotes" }}
           {{- end }}
+          {{- $registration = $registration | default false }}
           {{- if not (or $netconfSshUser (.Values.o1).netconfServer.tls.enabled) }}
           {{- fail "o1.netconfServer.ssh.username is required unless o1.netconfServer.tls.enabled is true: without it the o1 adapter falls back to root/root, which the netconf-server image does not accept" }}
           {{- end }}
           {{- if and $registration (not $netconfSshUser) }}
           {{- fail "o1.registration needs o1.netconfServer.ssh.username: the registration announces the SSH password login, also with TLS" }}
           {{- end }}
-          {{- if and $registration (not (regexMatch `^([0-9]{1,3}\.){3}[0-9]{1,3}$` (toString (.Values.o1).oamIpv4Address))) }}
+          {{- if and $registration (not (regexMatch `^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$` (toString (.Values.o1).oamIpv4Address))) }}
           {{- fail "o1.registration needs o1.oamIpv4Address set to the IPv4 address the SMO reaches the NETCONF server at" }}
           {{- end }}
           {{- if ((.Values.o1).netconfServer.ssh).hostKeySecret }}
