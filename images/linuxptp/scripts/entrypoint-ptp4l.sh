@@ -58,28 +58,38 @@ log_increase() {
   log "$1 +$(($3 - $2)) (total $3)"
 }
 
-# count_excess <name> <previous> <current> <seconds> <log interval>
+declare -A SURPLUS_ACTIVE=() SURPLUS_TOTAL=([Sync]=0 [Follow_Up]=0 [Announce]=0)
+
+# count_surplus <name> <previous> <current> <seconds> <log interval>
 # ptp4l drops Sync and Follow_Up from any source other than its parent without
-# logging them, but counts every received message. Logs when more messages
-# arrived than the configured interval allows and sets EXCESS to the surplus.
-count_excess() {
-  local expected received limit
-  EXCESS=0
+# logging them. Its receive counters include them, and also messages it ignores
+# for other reasons, such as another PTP domain. When more messages arrive than
+# the configured interval allows, the surplus is added to SURPLUS_TOTAL; its
+# start and end are logged.
+count_surplus() {
+  local expected received limit surplus
   [[ "$2" =~ ^[0-9]+$ && "$3" =~ ^[0-9]+$ && "$5" =~ ^-?[0-9]+$ ]] || return 0
   compare "$4" '>' 0 || return 0
   received=$(($3 - $2))
   expected=$(echo "$4 * 2^(0 - ($5))" | bc -l)
   limit=$(echo "$expected * 1.125 + 2" | bc -l)
-  compare "$received" '>' "$limit" || return 0
-  printf -v EXCESS '%.0f' "$(echo "$received - $expected" | bc -l)"
-  log "unexpected $1 messages: $received in $(printf '%.1f' "$4") s," \
-    "$(printf '%.0f' "$expected") expected"
+  if compare "$received" '>' "$limit"; then
+    printf -v surplus '%.0f' "$(echo "$received - $expected" | bc -l)"
+    SURPLUS_TOTAL[$1]=$((SURPLUS_TOTAL[$1] + surplus))
+    [[ "${SURPLUS_ACTIVE[$1]:-0}" == 1 ]] && return 0
+    SURPLUS_ACTIVE[$1]=1
+    log "$1 messages above the configured rate: $received in" \
+      "$(printf '%.1f' "$4") s, $(printf '%.0f' "$expected") expected"
+  elif [[ "${SURPLUS_ACTIVE[$1]:-0}" == 1 ]]; then
+    SURPLUS_ACTIVE[$1]=0
+    log "$1 messages back to the configured rate (surplus total ${SURPLUS_TOTAL[$1]})"
+  fi
 }
 
 # ALIVE_FILE: ptp4l answers management requests (liveness).
 # HEALTH_FILE: ptp4l is synchronized within the offset and path delay limits
 # (startup and readiness).
-# Port state, parent, grandmaster, receipt timeouts, unexpected messages and
+# Port state, parent, grandmaster, receipt timeouts, message surplus and
 # health changes are logged when they happen, with a status line every
 # STATUS_INTERVAL seconds. With several interfaces the first port is reported.
 monitor() {
@@ -89,7 +99,6 @@ monitor() {
   local prev_state="" prev_parent="" prev_gm="" prev_class=""
   local prev_announce="" prev_sync="" prev_now=""
   local prev_rx_sync="" prev_rx_fup="" prev_rx_announce=""
-  local extra_sync=0 extra_fup=0 extra_announce=0
   while true; do
     reply=$(pmc -u -b 0 -f /etc/config/linuxptp.cfg 'GET PORT_DATA_SET' \
       'GET CURRENT_DATA_SET' 'GET PARENT_DATA_SET' 'GET PORT_SERVICE_STATS_NP' \
@@ -133,12 +142,9 @@ monitor() {
           ( "$state" == SLAVE || "$state" == UNCALIBRATED ) &&
           "$parent" == "$prev_parent" && -n "$prev_now" ]]; then
       seconds=$(echo "$now - $prev_now" | bc -l)
-      count_excess Sync "$prev_rx_sync" "$rx_sync" "$seconds" "$log_sync"
-      extra_sync=$((extra_sync + EXCESS))
-      count_excess Follow_Up "$prev_rx_fup" "$rx_fup" "$seconds" "$log_sync"
-      extra_fup=$((extra_fup + EXCESS))
-      count_excess Announce "$prev_rx_announce" "$rx_announce" "$seconds" "$log_announce"
-      extra_announce=$((extra_announce + EXCESS))
+      count_surplus Sync "$prev_rx_sync" "$rx_sync" "$seconds" "$log_sync"
+      count_surplus Follow_Up "$prev_rx_fup" "$rx_fup" "$seconds" "$log_sync"
+      count_surplus Announce "$prev_rx_announce" "$rx_announce" "$seconds" "$log_announce"
     fi
     log_change "port state" "$prev_state" "$state"
     log_change "parent" "$prev_parent" "$parent"
@@ -190,7 +196,8 @@ monitor() {
         log "status $state offset ${offset:--} ns path delay ${delay:--} ns" \
           "parent ${parent:--} grandmaster ${gm:--} class ${class:--}" \
           "announce timeouts ${announce:--} sync timeouts ${sync:--}" \
-          "unexpected Sync $extra_sync Follow_Up $extra_fup Announce $extra_announce"
+          "surplus Sync ${SURPLUS_TOTAL[Sync]} Follow_Up ${SURPLUS_TOTAL[Follow_Up]}" \
+          "Announce ${SURPLUS_TOTAL[Announce]}"
       else
         log "status no management reply"
       fi
