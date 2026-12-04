@@ -53,6 +53,8 @@ spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       {{- end }}
+      {{- /* A log volume at /run/ocudu or /tmp takes the place of the scratch volume there. */}}
+      {{- $logDir := clean .Values.persistence.mountPath }}
       volumes:
         - name: config-volume
           configMap:
@@ -76,9 +78,11 @@ spec:
         - name: logs-volume
           emptyDir: {}
         {{- end }}
+        {{- if ne $logDir "/run/ocudu" }}
         - name: ocudu-work
           emptyDir: {}
-        {{- if .Values.securityContext.readOnlyRootFilesystem }}
+        {{- end }}
+        {{- if and .Values.securityContext.readOnlyRootFilesystem (ne $logDir "/tmp") }}
         - name: ocudu-tmp
           emptyDir: {}
         {{- end }}
@@ -175,9 +179,11 @@ spec:
               mountPath: /entrypoint
             - name: logs-volume
               mountPath: {{ .Values.persistence.mountPath }}
+            {{- if ne $logDir "/run/ocudu" }}
             - name: ocudu-work
               mountPath: /run/ocudu
-            {{- if .Values.securityContext.readOnlyRootFilesystem }}
+            {{- end }}
+            {{- if and .Values.securityContext.readOnlyRootFilesystem (ne $logDir "/tmp") }}
             # The entrypoint's mktemp, and any scratch file the image would write.
             - name: ocudu-tmp
               mountPath: /tmp
