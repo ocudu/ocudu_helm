@@ -103,12 +103,17 @@ Fail unless resources.requests and resources.limits both set cpu and memory.
 {{/*
 Fail when the emulator would write outside its volumes. With a read-only root
 filesystem only /tmp, /run/ocudu and persistence.mountPath are writable, so
-log.filename must lie under one of them. "stdout" is allowed.
+log.filename must lie under one of them. With persistence enabled it must lie
+under persistence.mountPath, or the log misses the volume. "stdout" is allowed.
 */}}
 {{- define "ru-emulator.requireWritablePaths" -}}
-{{- if .Values.securityContext.readOnlyRootFilesystem -}}
 {{- $path := toString ((.Values.config.log | default dict).filename | default "") -}}
-{{- $dirs := list (clean .Values.persistence.mountPath) "/run/ocudu" "/tmp" -}}
+{{- $logDir := clean .Values.persistence.mountPath -}}
+{{- if and .Values.persistence.enabled $path (ne $path "stdout") (not (hasPrefix (printf "%s/" $logDir) (clean $path))) -}}
+{{- fail (printf "config: log.filename is %q, outside persistence.mountPath %s, so the log would not reach the persistent volume" $path $logDir) -}}
+{{- end -}}
+{{- if .Values.securityContext.readOnlyRootFilesystem -}}
+{{- $dirs := list $logDir "/run/ocudu" "/tmp" -}}
 {{- $writable := or (eq $path "") (eq $path "stdout") -}}
 {{- range $dirs -}}
 {{- if hasPrefix (printf "%s/" .) (clean $path) -}}

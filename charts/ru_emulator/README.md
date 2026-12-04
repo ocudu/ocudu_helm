@@ -83,7 +83,7 @@ The command removes all Kubernetes components associated with the chart.
 
 The RU emulator writes its log to `config.log.filename` (`/var/log/ocudu/ru_em.log`). By default that directory is an `emptyDir`; set `persistence.enabled` to keep it on a PVC or a hostPath. With `preserveOldLogs: true` (default), each start writes to a new `<timestamp>/` folder in that directory, linked as `current`, together with the console output in `ru_emulator.stdout`.
 
-The root filesystem is read-only, so the log must lie under `persistence.mountPath`, `/run/ocudu` or `/tmp`; rendering fails otherwise. With the default non-root security context, a hostPath directory must be writable by uid 1000.
+The root filesystem is read-only, so the log must lie under `persistence.mountPath`, `/run/ocudu` or `/tmp`; rendering fails otherwise. With `persistence.enabled`, it must lie under `persistence.mountPath`. With the default non-root security context, a hostPath directory must be writable by uid 1000.
 
 Example (hostPath):
 ```yaml
