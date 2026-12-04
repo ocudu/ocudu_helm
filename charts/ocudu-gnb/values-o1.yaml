@@ -393,8 +393,8 @@ o1:
       # -- Secret with the netconf-server's SSH host key (name it ssh_host_ed25519_key or
       # ssh_host_ecdsa_key or ssh_host_rsa_key), mounted read-only at /etc/netconf-ssh, plus
       # the known_hosts the o1 adapter verifies it against.
-      # If empty, the server keeps the key generated in its image - stable per image tag but
-      # different after every rebuild - and the adapter is started with
+      # If empty, the server generates an ed25519 key on first start and keeps it next to the
+      # running config (o1.netconfServer.persistence), and the adapter is started with
       # --netconf_no_hostkey_verify.
       # Create with: see "Provisioning the SSH host key" in https://gitlab.com/ocudu/ocudu_elements/ocudu_helm/-/blob/main/docs/o1.md
       hostKeySecret: ""
