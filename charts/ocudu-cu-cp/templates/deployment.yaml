@@ -359,6 +359,10 @@ spec:
           {{- fail "o1.oamPort must be an integer from 1 to 65535" }}
           {{- end }}
           {{- end }}
+          {{- $vesInsecure := ((.Values.o1).ves).insecure }}
+          {{- if not (or (kindIs "invalid" $vesInsecure) (kindIs "bool" $vesInsecure)) }}
+          {{- fail "o1.ves.insecure must be a boolean: true or false, without quotes" }}
+          {{- end }}
           {{- if ((.Values.o1).netconfServer.ssh).hostKeySecret }}
           env:
             - name: LOGNAME
@@ -406,7 +410,7 @@ spec:
             - "--ves_ca_file"
             - "/etc/ves-ca/ca.crt"
             {{- end }}
-            {{- if ((.Values.o1).ves).insecure }}
+            {{- if $vesInsecure }}
             - "--ves_insecure"
             {{- end }}
             - "--ws_host"
