@@ -311,6 +311,36 @@ onap-smo-lite chart:
     include: charts/onap-smo-lite/.gitlab-ci.yml
 
 ################################################################################
+## Docs
+################################################################################
+
+# Each chart's lint jobs render only its default values and ci/lint-values-*.yaml. This
+# renders the values examples in docs/*.md and charts/*/README.md too, each against the chart its "# chart:" line
+# names, so a chart change that makes an example fail to render fails its MR. Renamed or removed
+# keys are not caught: Helm ignores unknown values keys (see values.schema.json, #83).
+docs examples:
+  stage: static
+  # The Helm version of the chart lint jobs (.helm lint in .gitlab/ci/helm_utils.yml).
+  image:
+    name: alpine/helm:3.15.2
+    entrypoint: ["/bin/sh", "-c"]
+  rules:
+    - if: $ON_MR
+      changes:
+        paths:
+          - docs/**/*
+          - charts/**/*
+          - .gitlab/ci/checkers/check_docs_examples.py
+          - .gitlab-ci.yml
+  needs: []
+  before_script:
+    - apk add --no-cache python3
+    # grafana-ocudu's examples need its remote dependencies to render.
+    - helm dependency update charts/grafana-ocudu/
+  script:
+    - python3 .gitlab/ci/checkers/check_docs_examples.py
+
+################################################################################
 ## Integration tests
 ################################################################################
 

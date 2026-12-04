@@ -1079,11 +1079,16 @@ re-establishes the association first. Set `networkPolicy.ingress.ric.enabled` an
 RIC in `networkPolicy.ingress.ric.from` as well. That rule exists only with `protectE2`,
 and then allows IKE only.
 
-This adds E2 to the DU from [CU ↔ DU (F1)](#cu--du-f1). The F1 parts are unchanged and
-left out here:
+This adds E2 to the DU from [CU ↔ DU (F1)](#cu--du-f1). The F1-C settings are the same as
+there; the F1-U connection and config are unchanged and left out here:
 
 ```yaml
 # chart: ocudu-du
+f1cService:
+  enabled: false
+f1uService:
+  enabled: false
+
 networkPolicy:
   enabled: true
   ingress:
@@ -1104,6 +1109,8 @@ networkPolicy:
 ipsec:
   enabled: true
   protectE2: true
+  certSecret: ocudu-du-ipsec
+  localId: du.example.com
   peers:
     cu:
       id: cu.example.com
@@ -1115,7 +1122,9 @@ ipsec:
   connections:
     f1c:
       peer: cu
-      # ...
+      protocol: sctp
+      local: 100.64.10.2
+      remote: 100.64.10.1
     e2:
       peer: ric
       protocol: sctp
@@ -1124,7 +1133,9 @@ ipsec:
 
 config:
   du-config.yml: |-
-    # ... f1ap, f1u as before ...
+    f1ap:
+      addrs: 100.64.10.1
+      bind_addrs: 100.64.10.2
     e2:
       enable_du_e2: true
       addrs: 100.64.70.2
