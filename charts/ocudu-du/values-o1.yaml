@@ -674,7 +674,7 @@ o1Config:
 
           <ocudu_remote_control_extensions>
             <enabled>false</enabled>
-            <bind_addr>0.0.0.0</bind_addr>
+            <bind_addr>127.0.0.1</bind_addr>
           </ocudu_remote_control_extensions>
 
           <ocudu_metrics_extensions>
