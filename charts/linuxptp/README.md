@@ -85,7 +85,8 @@ ptp4l monitor: Sync messages back to the configured rate (surplus total 314)
 ```
 The intervals must match the ones the master uses. The counts also include
 messages ptp4l ignores for other reasons, such as another PTP domain on the
-same link.
+same link. Counting pauses while the port is not synchronizing, after a parent
+change and while ptp4l does not answer; an open surplus is then logged as ended.
 
 ## Uninstalling the Chart
 

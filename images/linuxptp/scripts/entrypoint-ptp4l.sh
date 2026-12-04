@@ -86,6 +86,16 @@ count_surplus() {
   fi
 }
 
+# end_surplus <reason>: closes the open surplus episodes when counting stops
+end_surplus() {
+  local name
+  for name in Sync Follow_Up Announce; do
+    [[ "${SURPLUS_ACTIVE[$name]:-0}" == 1 ]] || continue
+    SURPLUS_ACTIVE[$name]=0
+    log "$name surplus no longer counted: $1 (surplus total ${SURPLUS_TOTAL[$name]})"
+  done
+}
+
 # ALIVE_FILE: ptp4l answers management requests (liveness).
 # HEALTH_FILE: ptp4l is synchronized within the offset and path delay limits
 # (startup and readiness).
@@ -145,6 +155,13 @@ monitor() {
       count_surplus Sync "$prev_rx_sync" "$rx_sync" "$seconds" "$log_sync"
       count_surplus Follow_Up "$prev_rx_fup" "$rx_fup" "$seconds" "$log_sync"
       count_surplus Announce "$prev_rx_announce" "$rx_announce" "$seconds" "$log_announce"
+    # A single missed reply only restarts the comparison
+    elif [[ -n "$state" && "$state" != SLAVE && "$state" != UNCALIBRATED ]]; then
+      end_surplus "port state $state"
+    elif [[ -n "$parent" && "$parent" != "$prev_parent" ]]; then
+      end_surplus "parent changed"
+    elif (( misses >= ALIVE_MAX_MISSES )); then
+      end_surplus "no management reply"
     fi
     log_change "port state" "$prev_state" "$state"
     log_change "parent" "$prev_parent" "$parent"
