@@ -107,7 +107,7 @@ If `preserveOldLogs` is `false`, logs are truncated at start.
 | `image.tag` | string | `"ubuntu-24.04-avx512-latest"` | Image tag |
 | `image.pullPolicy` | string | `"Always"` | Image pull policy |
 | `extraLabels` | object | `{}` | Extra labels applied to the Deployment and Pod template |
-| `network.hostNetwork` | bool | `false` | Enable host network (set to `true` for hostNetwork mode) |
+| `network.hostNetwork` | bool | `false` | Enable host network (set to `true` for hostNetwork mode); needs `sriovConfig.enabled: false` |
 | `serviceAccount.annotations` | object | `{}` | Annotations for the pod's ServiceAccount; no token is mounted |
 | `podSecurityContext.runAsNonRoot` | bool | `true` | Run as non-root (uid 1000); needs the image + containerd prerequisites in the Prerequisites section |
 | `podSecurityContext.seccompProfile.type` | string | `"RuntimeDefault"` | Seccomp profile of the pod |

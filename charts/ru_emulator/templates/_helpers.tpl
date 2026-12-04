@@ -120,3 +120,20 @@ log.filename must lie under one of them. "stdout" is allowed.
 {{- end -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Fail on network settings the emulator cannot start with. With hostNetwork the chart
+requests no VF, and only the SR-IOV path replaces network_interface "auto".
+*/}}
+{{- define "ru-emulator.requireNetworkMode" -}}
+{{- if and .Values.network.hostNetwork .Values.sriovConfig.enabled -}}
+{{- fail "network.hostNetwork needs sriovConfig.enabled to be false: with host networking the chart requests no VF" -}}
+{{- end -}}
+{{- if not .Values.sriovConfig.enabled -}}
+{{- range $i, $cell := ((.Values.config.ru_emu | default dict).cells | default list) -}}
+{{- if eq (toString $cell.network_interface) "auto" -}}
+{{- fail (printf "config: ru_emu.cells[%d].network_interface is \"auto\", which only SR-IOV replaces; set the interface name" $i) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end }}

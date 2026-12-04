@@ -10,6 +10,7 @@
 - `startupProbe`, `livenessProbe` and `readinessProbe` (`pgrep ru_emulator`); the startup probe gates the other two
 - With a read-only root, rendering fails when `config.log.filename` lies outside `/tmp`, `/run/ocudu` and `persistence.mountPath`, the only writable directories
 - `hugepages-2Mi` in `resources` mounts a 2Mi hugepage volume
+- Rendering fails when `network.hostNetwork` and `sriovConfig.enabled` are both set, or when a cell keeps `network_interface: auto` without SR-IOV
 
 ### Changed
 

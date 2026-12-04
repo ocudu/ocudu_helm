@@ -3,6 +3,7 @@
 
 {{- include "ru-emulator.requireResources" . }}
 {{- include "ru-emulator.requireWritablePaths" . }}
+{{- include "ru-emulator.requireNetworkMode" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
