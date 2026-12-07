@@ -130,6 +130,7 @@ For PTP configuration details, refer to the [LinuxPTP Documentation](https://lin
 
 ### Basic PTP Slave (Telecom Profile)
 ```yaml
+# chart: linuxptp
 interfaceNameList: "ens3f0np0"
 nodeSelector:
   kubernetes.io/hostname: worker-node-1
@@ -142,6 +143,7 @@ config:
 
 ### Dual-Interface Setup for LLS-C1
 ```yaml
+# chart: linuxptp
 interfaceNameList: "ens3f0np0;ens3f1np1"
 
 resources:
@@ -159,6 +161,7 @@ config:
 
 ### With GNSS Synchronization
 ```yaml
+# chart: linuxptp
 interfaceNameList: "ens3f0np0"
 
 config:
@@ -175,6 +178,7 @@ kubectl create secret generic linuxptp-sa \
 ```
 
 ```yaml
+# chart: linuxptp
 ptp4l:
   authentication:
     enabled: true
@@ -233,6 +237,7 @@ helm install linuxptp ./ -f values-hardened.yaml -f my-values.yaml
 ```
 
 ```yaml
+# chart: linuxptp
 # my-values.yaml
 interfaceNameList: "ens3f0np0"
 ptp4l:

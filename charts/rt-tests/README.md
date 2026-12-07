@@ -93,6 +93,7 @@ For the full list of available parameters, see [`values.yaml`](values.yaml).
 ### Short Test Run (30 seconds)
 
 ```yaml
+# chart: rt-tests
 config:
   rt_tests.yml: |-
     stress-ng: "--cpu 4 --timeout 30s"
@@ -110,6 +111,7 @@ resources:
 ### Long Duration Test (12 hours)
 
 ```yaml
+# chart: rt-tests
 config:
   rt_tests.yml: |-
     stress-ng: "--matrix 0 -t 12h"

@@ -201,6 +201,7 @@ The guides are in the [documentation index](https://gitlab.com/ocudu/ocudu_eleme
 ### Production with SR-IOV (default)
 
 ```yaml
+# chart: ocudu-gnb
 sriovConfig:
   enabled: true
   extendedResourceName: "intel.com/intel_sriov_netdevice"
@@ -229,6 +230,7 @@ in the pod's CPUs and refuses to start without it. Do not list the SR-IOV resour
 ### External 5G core with a LoadBalancer
 
 ```yaml
+# chart: ocudu-gnb
 # N2/N3 Service: expose the gNB to an external 5G core
 service:
   enabled: true
@@ -272,6 +274,7 @@ To send the metrics to Grafana, enable `metricsService`, JSON metrics and the re
 server, and add `PERFMON` for the power metric:
 
 ```yaml
+# chart: ocudu-gnb
 metricsService:
   enabled: true
 securityContext:

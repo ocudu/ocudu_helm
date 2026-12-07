@@ -123,7 +123,7 @@ The non-root/`drop: ["ALL"]` posture above describes the **application container
 that sidecar runs as **root** by design:
 
 ```yaml
-# chart: ocudu-cu — ipsec.securityContext default
+# chart: none — the ipsec.securityContext default, shown without its parent keys
 runAsUser: 0
 runAsNonRoot: false
 privileged: false

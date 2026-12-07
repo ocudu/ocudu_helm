@@ -223,6 +223,7 @@ The guides are in the [documentation index](https://gitlab.com/ocudu/ocudu_eleme
 ### CNI + ClusterIP with E1 and F1-C
 
 ```yaml
+# chart: ocudu-cu-cp
 network:
   hostNetwork: false
 
@@ -255,6 +256,7 @@ The CU-CP sends its metrics to the `grafana-ocudu` chart like the gNB does. Enab
 metric:
 
 ```yaml
+# chart: ocudu-cu-cp
 metricsService:
   enabled: true
 securityContext:

@@ -242,6 +242,7 @@ The guides are in the [documentation index](https://gitlab.com/ocudu/ocudu_eleme
 ### Open Fronthaul with an SR-IOV VF and DPDK
 
 ```yaml
+# chart: ocudu-du
 sriovConfig:
   enabled: true
   extendedResourceName: intel.com/intel_sriov_dpdk
@@ -282,6 +283,7 @@ startup. Do not list the SR-IOV resource under `resources`: the chart adds it.
 A USRP on the network (X300 here) works with the chart as it is and needs no `privileged`.
 
 ```yaml
+# chart: ocudu-du
 image:
   repository: registry.gitlab.com/ocudu/ocudu/images/du-uhd
 
@@ -316,6 +318,7 @@ config:
 ### Without a radio (`ru_dummy`)
 
 ```yaml
+# chart: ocudu-du
 sriovConfig:
   enabled: false
 
@@ -340,6 +343,7 @@ config:
 ### USRP B2xx on USB
 
 ```yaml
+# chart: ocudu-du
 image:
   repository: registry.gitlab.com/ocudu/ocudu/images/du-uhd
 sriovConfig:
@@ -369,6 +373,7 @@ To send the metrics to Grafana, enable `metricsService`, JSON metrics and the re
 server, and add `PERFMON` for the power metric:
 
 ```yaml
+# chart: ocudu-du
 metricsService:
   enabled: true
 securityContext:

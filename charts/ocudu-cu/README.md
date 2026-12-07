@@ -229,6 +229,7 @@ The guides are in the [documentation index](https://gitlab.com/ocudu/ocudu_eleme
 ### CNI + ClusterIP
 
 ```yaml
+# chart: ocudu-cu
 network:
   hostNetwork: false
 
@@ -260,6 +261,7 @@ and N3 bind address ahead of these.
 ### N3 to an external UPF
 
 ```yaml
+# chart: ocudu-cu
 n3Service:
   externalIPs:
     - 192.0.2.10          # an address the surrounding network routes to the pod
@@ -276,6 +278,7 @@ The CU sends its metrics to the `grafana-ocudu` chart like the gNB does. Enable
 metric:
 
 ```yaml
+# chart: ocudu-cu
 metricsService:
   enabled: true
 securityContext:

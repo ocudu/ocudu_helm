@@ -18,6 +18,11 @@ note and is ignored. Several charts may be listed ("ocudu-cu, ocudu-cu-cp or ocu
 and the example is rendered once against each. A block may hold several `# chart:` lines;
 each one starts a new example that runs to the next `# chart:` line or the end of the block.
 
+Every ```yaml block must start with a `# chart:` line (blank lines above it are fine), so
+that a new example cannot be skipped by forgetting the header. A block that is not a Helm
+values example (a Kubernetes manifest, an application config, a ConfigMap) opts out with
+`# chart: none`.
+
 `# with:` (optional, right below `# chart:`) lists values files, relative to the chart's
 directory, that the example is layered on top of: `helm template` gets them as `-f` in
 order, then the example itself.
@@ -43,6 +48,7 @@ FENCE_OPEN = re.compile(r"^(?P<indent>\s*)```\s*(?:ya?ml)\s*$")
 FENCE_CLOSE = re.compile(r"^\s*```\s*$")
 CHART_LINE = re.compile(r"^\s*#\s*chart:\s*(?P<rest>.*?)\s*$")
 WITH_LINE = re.compile(r"^\s*#\s*with:\s*(?P<rest>.*?)\s*$")
+NO_CHART = "none"  # `# chart: none` opts a block out: it is not a Helm values example
 CHART_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
 
@@ -65,6 +71,24 @@ def parse_chart_names(rest: str) -> list[str]:
 
 def block_examples(doc: Path, start: int, lines: list[str]) -> list[Example]:
     """Split one fenced block (already dedented) into its examples."""
+    first = next((i for i, text in enumerate(lines) if text.strip()), None)
+    if first is None:
+        return []
+    if not CHART_LINE.match(lines[first]):
+        # Anything above the first `# chart:` (a `# with:`, a comment, values) would be
+        # skipped silently, so a block without a header would never be rendered.
+        where = f"{doc}:{start + first}"
+        return [
+            Example(
+                doc=doc,
+                line=start + first,
+                charts=[],
+                errors=[
+                    f"{where}: a yaml block must start with '# chart: <chart>', or with "
+                    f"'# chart: {NO_CHART}' if it is not a Helm values example"
+                ],
+            )
+        ]
     heads = [i for i, text in enumerate(lines) if CHART_LINE.match(text)]
     examples = []
     for n, head in enumerate(heads):
@@ -155,6 +179,7 @@ def main() -> int:
 
     failed = 0
     rendered = 0
+    skipped = 0
     for ex in examples:
         where = f"{ex.doc}:{ex.line}"
         if ex.errors:
@@ -165,6 +190,14 @@ def main() -> int:
         if not ex.charts:
             print(f"FAIL {where}: '# chart:' names no chart")
             failed += 1
+            continue
+        if NO_CHART in ex.charts:
+            if ex.charts != [NO_CHART]:
+                print(f"FAIL {where}: '# chart: {NO_CHART}' cannot be combined with a chart name")
+                failed += 1
+            else:
+                print(f"skip {where}: '# chart: {NO_CHART}'")
+                skipped += 1
             continue
         for chart in ex.charts:
             error = render(ex, chart, args.charts, args.helm)
@@ -178,7 +211,7 @@ def main() -> int:
     print(
         f"\n{len(examples)} examples, {rendered + failed} renders "
         f"(an example naming several charts renders once per chart): "
-        f"{rendered} passed, {failed} failed"
+        f"{rendered} passed, {failed} failed, {skipped} examples skipped ('# chart: {NO_CHART}')"
     )
     if failed:
         print(

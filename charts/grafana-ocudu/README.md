@@ -110,6 +110,10 @@ this chart's own values.
 
 **Custom Admin Credentials** (REQUIRED for any deployment):
 ```yaml
+# chart: grafana-ocudu
+gnbs:
+  - id: my-gnb
+    wsUrl: "my-gnb-metrics.my-namespace.svc:8001"
 grafana:
   env:
     GF_SECURITY_ADMIN_USER: "myadmin"
@@ -119,6 +123,7 @@ grafana:
 **Custom Metrics Endpoint**: `WS_URL` is injected per gNB from the `gnbs` list —
 set it there, not in `telegraf.env`:
 ```yaml
+# chart: grafana-ocudu
 gnbs:
   - id: my-gnb
     wsUrl: "my-gnb-metrics.my-namespace.svc:8001"
@@ -128,6 +133,10 @@ A CU-CP or CU-UP metrics endpoint goes in the same list.
 
 **Persistent Storage for InfluxDB3**:
 ```yaml
+# chart: grafana-ocudu
+gnbs:
+  - id: my-gnb
+    wsUrl: "my-gnb-metrics.my-namespace.svc:8001"
 influxdb3:
   persistence:
     enabled: true
@@ -144,6 +153,10 @@ the pod can land on — see the [InfluxDB 3 chart README](../influxdb3/README.md
 
 **Disable Anonymous Access** (recommended):
 ```yaml
+# chart: grafana-ocudu
+gnbs:
+  - id: my-gnb
+    wsUrl: "my-gnb-metrics.my-namespace.svc:8001"
 grafana:
   env:
     GF_AUTH_ANONYMOUS_ENABLED: "false"

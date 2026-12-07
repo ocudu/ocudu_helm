@@ -110,6 +110,7 @@ The chart uses SHA256 checksums to detect profile changes:
 ### Custom Profile for RAN Workloads
 
 ```yaml
+# chart: tuned
 # values.yaml
 profileName: my-ran-profile
 
@@ -129,6 +130,7 @@ reboot:
 ### Resource Limits
 
 ```yaml
+# chart: tuned
 # values.yaml
 resources:
   limits:

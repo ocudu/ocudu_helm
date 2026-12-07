@@ -49,6 +49,7 @@ authorization.
 Create a Secret containing a preconfigured admin-token JSON document:
 
 ```yaml
+# chart: none — a Kubernetes Secret, not Helm values
 apiVersion: v1
 kind: Secret
 metadata:
@@ -86,6 +87,7 @@ helm install influxdb3 ./charts/influxdb3 \
 
 **PVC example with values file**:
 ```yaml
+# chart: influxdb3
 # influxdb3-values.yaml
 persistence:
   enabled: true
@@ -126,6 +128,7 @@ The command removes the workload and release, and with it the PVCs. To keep the
 data across an uninstall, set the retain annotation before installing:
 
 ```yaml
+# chart: influxdb3
 persistence:
   pvc:
     annotations:
@@ -147,6 +150,7 @@ Two storage modes are supported:
 
 **PVC (Cloud/Dynamic Provisioning)**:
 ```yaml
+# chart: influxdb3
 persistence:
   enabled: true
   type: pvc
@@ -158,6 +162,7 @@ persistence:
 
 **hostPath (Bare-Metal)**:
 ```yaml
+# chart: influxdb3
 persistence:
   enabled: true
   type: hostPath
@@ -172,6 +177,7 @@ Authorization is disabled by default. Enable it and supply a preconfigured admin
 token to bootstrap an empty database:
 
 ```yaml
+# chart: influxdb3
 auth:
   enabled: true
   adminToken:
@@ -200,6 +206,7 @@ post-install hook Job that creates the database for you, which requires a
 database name and the admin token:
 
 ```yaml
+# chart: influxdb3
 database: ocudu
 retentionPeriod: 30d
 auth:

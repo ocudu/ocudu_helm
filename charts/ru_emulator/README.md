@@ -87,6 +87,7 @@ With the default non-root security context, the hostPath directory must be writa
 
 Example (hostPath):
 ```yaml
+# chart: ru_emulator
 persistence:
   enabled: true
   type: hostPath
@@ -143,6 +144,7 @@ For the full list of available parameters, see [`values.yaml`](values.yaml).
 Use this when you don't have the SR-IOV Device Plugin installed in your cluster. Without a `dpdk` section the emulator uses raw sockets, so it runs as root. Override the chart's non-root default:
 
 ```yaml
+# chart: ru_emulator
 # Image defaults to OCUDU; override image.repository only if using a different build.
 
 network:
@@ -189,6 +191,7 @@ The chart's default security context is the minimum-privilege shape for this mod
 file mainly needs to toggle network mode and provide the DPDK and cell config.
 
 ```yaml
+# chart: ru_emulator
 # Image defaults to OCUDU; override image.repository only if using a different build.
 
 network:

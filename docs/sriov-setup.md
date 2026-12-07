@@ -126,6 +126,7 @@ upstream sample as-is recreates the kernel-netdevice / direct-DPDK mismatch. A C
 backs both chart pools with `vfio-pci` VFs:
 
 ```yaml
+# chart: none — a ConfigMap, not Helm values
 # sriov-configmap.yaml — both pools select vfio-pci because the charts use DPDK directly.
 apiVersion: v1
 kind: ConfigMap
@@ -341,6 +342,7 @@ without also supplying `hal.eal_args` crashes on startup. Add a `hal` section to
 application config, for example:
 
 ```yaml
+# chart: none — application config, not Helm values
 # application config (OCUDU gNB/DU YAML), not Helm values
 hal:
   eal_args: "--lcores (0-1)@(0-1) -a 0000:3b:02.0"
