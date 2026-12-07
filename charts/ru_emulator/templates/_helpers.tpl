@@ -101,6 +101,16 @@ Fail unless resources.requests and resources.limits both set cpu and memory.
 {{- end -}}
 
 {{/*
+Fail on persistence settings that cannot render a working log volume.
+*/}}
+{{- define "ru-emulator.requirePersistence" -}}
+{{- $logDir := clean .Values.persistence.mountPath -}}
+{{- if has $logDir (list "/tmp" "/run/ocudu") -}}
+{{- fail (printf "persistence.mountPath is %q, which already holds a scratch volume; use a directory of its own, such as /var/log/ocudu" .Values.persistence.mountPath) -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Fail when the emulator would write outside its volumes. With a read-only root
 filesystem only /tmp, /run/ocudu and persistence.mountPath are writable, so
 log.filename must lie under one of them. With persistence enabled it must lie
