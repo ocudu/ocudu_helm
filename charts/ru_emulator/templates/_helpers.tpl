@@ -89,6 +89,18 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+"true" when resources.limits or resources.requests sets hugepages of the given size
+("1Gi" or "2Mi"). Takes a dict with "root" (the chart context) and "size".
+*/}}
+{{- define "ru-emulator.hugepages" -}}
+{{- $key := printf "hugepages-%s" .size -}}
+{{- $resources := .root.Values.resources | default dict -}}
+{{- if or (get ($resources.limits | default dict) $key) (get ($resources.requests | default dict) $key) -}}
+true
+{{- end -}}
+{{- end -}}
+
+{{/*
 Fail unless resources.requests and resources.limits both set cpu and memory.
 */}}
 {{- define "ru-emulator.requireResources" -}}

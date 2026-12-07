@@ -84,15 +84,12 @@ spec:
         - name: ocudu-tmp
           emptyDir: {}
         {{- end }}
-        {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-1Gi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-1Gi")) }}
-        - name: hugepage-1gi
+        {{- range $size := list "1Gi" "2Mi" }}
+        {{- if include "ru-emulator.hugepages" (dict "root" $ "size" $size) }}
+        - name: hugepage-{{ lower $size }}
           emptyDir:
-            medium: HugePages-1Gi
+            medium: HugePages-{{ $size }}
         {{- end }}
-        {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-2Mi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-2Mi")) }}
-        - name: hugepage-2mi
-          emptyDir:
-            medium: HugePages-2Mi
         {{- end }}
       {{- $resourceRequests := default dict .Values.resources.requests }}
       containers:
@@ -184,13 +181,11 @@ spec:
             - name: ocudu-tmp
               mountPath: /tmp
             {{- end }}
-            {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-1Gi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-1Gi")) }}
-            - name: hugepage-1gi
-              mountPath: /hugepages-1Gi
+            {{- range $size := list "1Gi" "2Mi" }}
+            {{- if include "ru-emulator.hugepages" (dict "root" $ "size" $size) }}
+            - name: hugepage-{{ lower $size }}
+              mountPath: /hugepages-{{ $size }}
             {{- end }}
-            {{- if or (and .Values.resources.limits (index .Values.resources.limits "hugepages-2Mi")) (and .Values.resources.requests (index .Values.resources.requests "hugepages-2Mi")) }}
-            - name: hugepage-2mi
-              mountPath: /hugepages-2Mi
             {{- end }}
           command:
             {{- toYaml .Values.initCommand | nindent 12 }}
