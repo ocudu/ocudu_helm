@@ -162,7 +162,8 @@ This removes all Kubernetes resources the chart created.
 | `o1.ru.port` | int | `830` | O-RU NETCONF server port |
 | `o1.ru.username` | string | `""` | O-RU NETCONF user; required with `o1.ru.enabled` |
 | `o1.ru.passwordSecret` | string | `""` | Existing Secret with key `password`, the O-RU NETCONF password; required with `o1.ru.enabled` |
-| `o1.ru.knownHostsSecret` | string | `""` | Existing Secret with key `known_hosts`, the O-RU's SSH host key; empty starts the adapter with `--ru_no_hostkey_verify` (lab use only) |
+| `o1.ru.knownHostsSecret` | string | `""` | Existing Secret with key `known_hosts`, the O-RU's SSH host key; required with `o1.ru.enabled` unless `o1.ru.insecure` is true |
+| `o1.ru.insecure` | bool | `false` | Accept any O-RU host key (`--ru_no_hostkey_verify`, lab use only); ignored when `knownHostsSecret` is set |
 | `o1.ru.role` | string | `"sudo"` | Account role on the O-RU: `sudo` or `hybrid-odu` |
 | `o1.ru.supervisionInterval` | int | `60` | o-ran-supervision notification interval in seconds; set it to the O-RU's |
 | `o1.ru.supervisionGuard` | int | `10` | Seconds the O-RU waits past `supervisionInterval` for the next watchdog reset |

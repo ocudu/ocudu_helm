@@ -480,10 +480,12 @@ o1:
     # Create with: kubectl create secret generic <name> --from-literal=password='...'
     passwordSecret: ""
     # -- Existing Secret with key "known_hosts" holding the O-RU's SSH host key, as
-    # "[<host>]:<port> <type> <key>". If empty, the adapter does not verify the O-RU
-    # (--ru_no_hostkey_verify, lab use only).
+    # "[<host>]:<port> <type> <key>". Required with enabled, unless insecure is true.
     # Create with: kubectl create secret generic <name> --from-file=known_hosts=./known_hosts
     knownHostsSecret: ""
+    # -- Accept any O-RU host key (--ru_no_hostkey_verify, lab use only): the adapter
+    # sends the O-RU password to whatever answers on host. Ignored with knownHostsSecret.
+    insecure: false
     # -- Account role the adapter acts as on the O-RU: sudo or hybrid-odu
     # (O-RAN WG4 M-Plane, Table 6.5-1). With hybrid-odu the adapter does not create the
     # O-RU's VLAN interface; the management plane must.

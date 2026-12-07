@@ -561,7 +561,7 @@ spec:
             {{- if .knownHostsSecret }}
             - "--ru_known_hosts"
             - "/etc/ru-ssh/known_hosts"
-            {{- else }}
+            {{- else if .insecure }}
             - "--ru_no_hostkey_verify"
             {{- end }}
             - "--ru_role"

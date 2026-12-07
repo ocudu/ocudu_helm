@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (C) 2021-2026 Software Radio Systems Limited
+# SPDX-License-Identifier: BSD-3-Clause-Open-MPI
+
+# Values for linting the O-RU M-Plane session, on top of values-o1.yaml. `o1.ru.enabled` is
+# false in the shipped values, so without this file the adapter's --ru_* args, the Secret
+# mounts and the provisioning ConfigMap are never rendered.
+#
+# This is a lint fixture, not a deployment example; docs/o1.md at the repository root has
+# the worked example. role hybrid-odu, pm and provision turn on every optional branch.
+
+o1:
+  ru:
+    enabled: true
+    host: 10.10.0.192
+    username: oru
+    passwordSecret: oru-netconf
+    knownHostsSecret: oru-known-hosts
+    role: hybrid-odu
+    pm: true
+    provision:
+      interface: {ru_mac_addr: "70:b3:d5:e1:5d:67", vlan: 5}
+      processing: {ru_mac_addr: "70:b3:d5:e1:5d:67", du_mac_addr: "50:7c:6f:55:c8:08", vlan: 5}
+      carrier:
+        dl_arfcn: 637212
+        ul_arfcn: 637212
