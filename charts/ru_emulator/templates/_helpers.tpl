@@ -108,6 +108,9 @@ Fail on persistence settings that cannot render a working log volume.
 {{- if has $logDir (list "/tmp" "/run/ocudu") -}}
 {{- fail (printf "persistence.mountPath is %q, which already holds a scratch volume; use a directory of its own, such as /var/log/ocudu" .Values.persistence.mountPath) -}}
 {{- end -}}
+{{- if and .Values.persistence.enabled (not (has .Values.persistence.type (list "pvc" "hostPath"))) -}}
+{{- fail (printf "persistence.type is %q; it must be \"pvc\" or \"hostPath\"" (toString .Values.persistence.type)) -}}
+{{- end -}}
 {{- end -}}
 
 {{/*

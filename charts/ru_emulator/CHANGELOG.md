@@ -11,6 +11,7 @@
 - With a read-only root, rendering fails when `config.log.filename` lies outside `/tmp`, `/run/ocudu` and `persistence.mountPath`, the only writable directories
 - With `persistence.enabled`, rendering fails when `config.log.filename` lies outside `persistence.mountPath`, where the log would miss the volume
 - Rendering fails when `persistence.mountPath` is `/tmp` or `/run/ocudu`, which already hold scratch volumes
+- With `persistence.enabled`, rendering fails when `persistence.type` is not `pvc` or `hostPath`
 - `hugepages-2Mi` in `resources` mounts a 2Mi hugepage volume
 - Rendering fails when `network.hostNetwork` and `sriovConfig.enabled` are both set, or when a cell keeps `network_interface: auto` without SR-IOV
 
