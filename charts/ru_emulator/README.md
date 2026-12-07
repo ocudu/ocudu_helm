@@ -124,6 +124,7 @@ If `preserveOldLogs` is `false`, logs are truncated at start.
 | `config.log.filename` | string | `"/var/log/ocudu/ru_em.log"` | Log file path inside the container |
 | `persistence.enabled` | bool | `false` | Enable persistent storage for logs; an `emptyDir` otherwise |
 | `persistence.type` | string | `"pvc"` | Storage type: `pvc` or `hostPath` |
+| `persistence.emptyDir.sizeLimit` | string | `"1Gi"` | Size limit of the log `emptyDir` when persistence is disabled; empty for no limit |
 | `persistence.mountPath` | string | `"/var/log/ocudu"` | Mount path for logs in the container; not `/tmp` or `/run/ocudu` |
 | `persistence.preserveOldLogs` | bool | `true` | Write each run to a new timestamped folder if true |
 | `replicaCount` | int | `1` | Number of emulated RU instances |

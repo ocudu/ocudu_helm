@@ -76,7 +76,12 @@ spec:
           {{- end }}
         {{- else }}
         - name: logs-volume
+          {{- with (.Values.persistence.emptyDir).sizeLimit }}
+          emptyDir:
+            sizeLimit: {{ . | quote }}
+          {{- else }}
           emptyDir: {}
+          {{- end }}
         {{- end }}
         - name: ocudu-work
           emptyDir: {}

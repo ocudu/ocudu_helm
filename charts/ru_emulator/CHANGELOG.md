@@ -13,6 +13,7 @@
 - Rendering fails when `persistence.mountPath` is `/tmp` or `/run/ocudu`, which already hold scratch volumes
 - With `persistence.enabled`, rendering fails when `persistence.type` is not `pvc` or `hostPath`
 - `hugepages-2Mi` in `resources` mounts a 2Mi hugepage volume
+- `persistence.emptyDir.sizeLimit`, default `1Gi`, limits the log `emptyDir` used when persistence is disabled
 - Rendering fails when `network.hostNetwork` and `sriovConfig.enabled` are both set, or when a cell keeps `network_interface: auto` without SR-IOV
 
 ### Changed

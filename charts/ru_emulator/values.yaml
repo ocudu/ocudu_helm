@@ -297,6 +297,12 @@ persistence:
     # @default -- `DirectoryOrCreate`
     type: DirectoryOrCreate
 
+  # -- emptyDir configuration (used when persistence is disabled)
+  emptyDir:
+    # -- Size limit of the log emptyDir; above it the kubelet evicts the pod. Empty for no limit
+    # @default -- `1Gi`
+    sizeLimit: 1Gi
+
   # -- Mount path inside the container where logs are written
   # @default -- `/var/log/ocudu`
   mountPath: "/var/log/ocudu"
