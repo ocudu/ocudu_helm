@@ -107,6 +107,9 @@ at start, in a restart loop.
 {{- fail (printf "o1.ru.%s is required when o1.ru.enabled is true" $key) }}
 {{- end }}
 {{- end }}
+{{- if not (or (kindIs "invalid" $ru.insecure) (kindIs "bool" $ru.insecure)) }}
+{{- fail "o1.ru.insecure must be a boolean: true or false, without quotes" }}
+{{- end }}
 {{- if not (or $ru.knownHostsSecret $ru.insecure) }}
 {{- fail "o1.ru.knownHostsSecret is required when o1.ru.enabled is true, or set o1.ru.insecure: true to accept any O-RU host key (lab use only)" }}
 {{- end }}
