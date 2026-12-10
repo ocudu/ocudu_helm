@@ -19,6 +19,7 @@
 
 ### Changed
 
+- `o1.netconfServer.fileLog`: the netconf-server lines are prefixed with an ISO 8601 timestamp with its UTC offset, `[2026-12-10T13:28:09+00:00]`, instead of `[2026-12-10 13:28:09]`, as O-RAN WG11 security logs require. Update any log parser that matches the old format
 - The o1 adapter gets `--source_name` whenever O1 is enabled, so the `sourceName` of its alarms and state-change events changes from `ocududu` to `o1.sourceName`, or the release's full name when it is empty
 - `values-o1.yaml`: `o1.log_level` defaults to `INFO` instead of `DEBUG`. At `DEBUG` the o1 adapter logs the full NETCONF config and every config diff. Set `o1.log_level: DEBUG` to get the old output back when troubleshooting
 - The chart's `docs/` folder is removed. The IPsec guide now covers every RAN chart and lives in `docs/` at the repository root, next to the guides for O1, security, operations, storage, networking, SR-IOV and hugepages. The README follows the layout of the other charts, with a Features table that links each guide, and the links in `values-o1.yaml` and `ci/lint-values-ipsec.yaml` point at them

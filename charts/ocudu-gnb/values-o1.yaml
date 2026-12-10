@@ -433,7 +433,7 @@ o1:
     securityContext: {}
     # -- Persist the netconf-server container's stdout/stderr to a timestamped log file.
     # The server emits no timestamps of its own, so when enabled the container command is
-    # wrapped in a shell that prefixes every line with a "[YYYY-MM-DD HH:MM:SS]" timestamp
+    # wrapped in a shell that prefixes every line with an ISO 8601 "[YYYY-MM-DDTHH:MM:SS+00:00]" timestamp
     # and tees it to <persistence.mountPath>/<filename> (the same volume as the ocu logs),
     # while still forwarding output to the pod stdout so `kubectl logs` keeps working.
     # The file only survives pod restarts when persistence.enabled is true.

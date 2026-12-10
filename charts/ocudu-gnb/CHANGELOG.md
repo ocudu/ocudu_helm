@@ -18,6 +18,7 @@
 
 ### Changed
 
+- `o1.netconfServer.fileLog`: the netconf-server lines are prefixed with an ISO 8601 timestamp with its UTC offset, `[2026-12-10T13:28:09+00:00]`, instead of `[2026-12-10 13:28:09]`, as O-RAN WG11 security logs require. Update any log parser that matches the old format
 - The o1 adapter gets `--source_name` whenever O1 is enabled, so the `sourceName` of its alarms and state-change events changes from `ocududu` to `o1.sourceName`, or the release's full name when it is empty
 - `values.yaml` and `values-o1.yaml`: the remote control server binds to `127.0.0.1` instead of `0.0.0.0` when enabled, so only the pod can reach it (with `network.hostNetwork: true`, also the node and its host-network pods). It has no authentication or TLS and can stop the gNB. To serve `metricsService` (`grafana-ocudu`), set `bind_addr: 0.0.0.0` as the README's metrics example does
 - `values-o1.yaml`: `o1.log_level` defaults to `INFO` instead of `DEBUG`. At `DEBUG` the o1 adapter logs the full NETCONF config and every config diff. Set `o1.log_level: DEBUG` to get the old output back when troubleshooting

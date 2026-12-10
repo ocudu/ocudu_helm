@@ -542,7 +542,7 @@ spec:
           command: [ "/bin/bash", "-c" ]
           args:
             - >-
-              exec > >(while IFS= read -r line || [ -n "$line" ]; do printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$line"; done
+              exec > >(while IFS= read -r line || [ -n "$line" ]; do printf '[%s] %s\n' "$(date -Iseconds)" "$line"; done
               | tee -a {{ $ncLogFile | quote }}) 2>&1;
               exec /usr/local/bin/entrypoint.sh --config cuup --custom-config /etc/netconf/o1-config.xml {{ $entrypointFlags }}
           {{- else }}
