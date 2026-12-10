@@ -46,6 +46,7 @@
 
 ### Fixed
 
+- The default `config` no longer sets `prach_frequency_start: 0`. gNB builds from 2026-12-09 on reserve a PRACH guardband and reject a PRACH that overlaps the PUCCH resources, so the default config failed with `Invalid configuration DU cell detected` and the pod crash-looped. The gNB now places the PRACH itself
 - Service names fit in 63 characters: the fullname is cut before the suffix (`-o1`, `-metrics` and `-lb`) is added, not after. A fullname longer than 55 characters gave Services that Kubernetes rejects. The IPsec headless Service keeps its `-ipsec` suffix the same way; from a 58-character fullname on, the suffix was cut short, and from 62 characters on, dropped. Shorter names are unchanged
 - The comment on `ipsec.certManager.enabled` said a renewed certificate needs a pod restart. The sidecar loads it without one unless `ipsec.credentialReload.enabled` is false
 - The o1 adapter gets `--loglevel INFO` when `o1.log_level` is unset. Before, an O1 values file without the key passed an empty `--loglevel`
