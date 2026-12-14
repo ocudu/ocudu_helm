@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0 (2026-12-14)
+
 ### Changed
 
 - **`values-o1.yaml` no longer sets the VES login to `sample1`/`sample1`**, the ONAP VES collector's lab login. Set `o1.ves.username`, and `o1.ves.password` or `o1.ves.passwordSecret`: rendering with O1 now also fails when `o1.ves.username` is empty. For the collector in `onap-smo-lite`, set `sample1`/`sample1` explicitly

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.0.0 (2026-12-14)
+
 ### Added
 
 - `o1.ru`: an O-RAN M-Plane session from the o1 adapter to an O-RU, off by default. The adapter connects to the O-RU's NETCONF server, keeps its supervision watchdog fed, and raises the O-RU's faults as alarms over VES. With `o1.ru.provision` it configures the O-RU on every connect and activates the carriers once sync-state is `LOCKED`. Rendering fails when `o1.ru.enabled` is set without `o1.enable_ocudu_o1`, without `host`, `username` or `passwordSecret`, without `knownHostsSecret` unless `o1.ru.insecure` accepts any O-RU host key (lab use only), with an `o1.ru.insecure` that is not a boolean, or with a `role` other than `sudo` or `hybrid-odu`. Needs the o1-adapter image `20261201_3d2ab11a` or later. See *O-RU M-Plane session* in `docs/o1.md`

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0 (2026-12-14)
+
 ### Added
 
 - `o1.ves.caSecret`: a Secret with the VES collector's CA in `ca.crt`, mounted into the o1 adapter, and `o1.ves.insecure` to accept any collector certificate (lab use only). See *Verifying the VES collector* in `docs/o1.md`
