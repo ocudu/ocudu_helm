@@ -246,8 +246,10 @@ generate_boms() {
         suffix=""
         ;;
       o1)
+        # values-o1.yaml sets no VES login, and the chart refuses to render without one.
         helm template sbom "$packaged_chart" \
-          --values "${packaged_chart}/values-o1.yaml" > "$rendered"
+          --values "${packaged_chart}/values-o1.yaml" \
+          --set o1.ves.username=sbom,o1.ves.password=sbom > "$rendered"
         suffix="-o1"
         ;;
       ipsec)

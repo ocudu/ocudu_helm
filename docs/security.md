@@ -308,6 +308,10 @@ network:
   hostNetwork: true
 podSecurityContext:
   sysctls: []   # remove the pod-level net.* sysctl so hostNetwork is accepted
+o1:
+  ves:
+    username: <collector user>
+    passwordSecret: <Secret with key password>
 ```
 
 This relies on node-level configuration instead; see

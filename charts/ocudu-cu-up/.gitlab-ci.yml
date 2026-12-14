@@ -73,6 +73,8 @@ helm lint o1:
   variables:
     CHART_PATH: charts/ocudu-cu-up
     LINT_VALUES_FILE: charts/ocudu-cu-up/values-o1.yaml
+    # values-o1.yaml sets no VES login, and the chart refuses to render without one
+    LINT_SET: o1.ves.username=ci,o1.ves.password=ci
 
 # A 63-character fullname, the longest allowed. Names the chart builds from it are
 # truncated, and the lint job fails if two resources of one kind end up with the same name.
@@ -81,7 +83,7 @@ helm lint o1 long name:
   variables:
     CHART_PATH: charts/ocudu-cu-up
     LINT_VALUES_FILE: charts/ocudu-cu-up/values-o1.yaml
-    LINT_SET: fullnameOverride=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    LINT_SET: o1.ves.username=ci,o1.ves.password=ci,fullnameOverride=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 # The default values leave the ipsec sidecar off, so the job above never renders any of it.
 helm lint ipsec:

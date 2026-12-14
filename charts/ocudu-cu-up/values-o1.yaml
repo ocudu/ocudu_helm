@@ -381,9 +381,9 @@ o1:
   ves:
     host: "onap-smo-ves-collector.onap.svc"
     port: 8443
-    # -- VES collector username. sample1/sample1 are the ONAP VES collector's
-    # lab defaults (onap-smo-lite); set your collector's credentials in production.
-    username: "sample1"
+    # -- VES collector username. There is no default login: set your collector's.
+    # Rendering fails without it.
+    username: ""
     # -- Existing Secret with key "password" holding the VES collector password
     # (production). The o1 adapter reads it from a file, so the password is not on
     # its command line. Create with:
@@ -392,7 +392,7 @@ o1:
     # -- VES collector password the chart renders into its own Secret when
     # passwordSecret is empty; the cleartext then sits in the values and in helm's
     # release metadata. Rendering fails when both are empty.
-    password: "sample1"
+    password: ""
     scheme: "https"
     # -- Secret with key "ca.crt", the CA that signed the VES collector's certificate,
     # mounted into the o1 adapter. If empty, the adapter checks the certificate against its
