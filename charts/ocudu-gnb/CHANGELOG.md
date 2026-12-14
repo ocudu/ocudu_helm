@@ -14,7 +14,6 @@
 - `networkPolicy.ingress.ric`: IKE from the near-RT RIC, off by default and rendered only with `ipsec.protectE2`, so the RIC can start the E2 tunnel too
 - `startupProbe` (`pgrep gnb`, 180s budget by default), which gates the liveness and readiness probes
 - `topologySpreadConstraints` and `priorityClassName`
-- With a read-only root and O1 off, rendering fails when `log.filename`, `trace.filename` or a pcap path in `config` lies outside `/tmp`, `/run/ocudu` and `persistence.mountPath`, the only writable directories
 - With a read-only root and O1 off, rendering fails when a `*filename` key under `log`, `trace` or `pcap` in `config` lies outside `/tmp`, `/run/ocudu` and `persistence.mountPath`, the only writable directories
 - `o1.netconfServer.persistence`: the running config set over NETCONF survives pod restarts in a PersistentVolumeClaim, on in `values-o1.yaml`; every helm upgrade starts from `o1Config` again and restarts the pod. Needs a StorageClass
 - A nightly pipeline runs the workload tests of the CNTi Test Suite against the chart, with the same setup as the essential tests, except `privilege_escalation`, which the file capabilities always fail, `service_discovery`, as the gNB serves no port by default, and `pod_dns_error`, whose DNS fault cannot be injected into a read-only root filesystem. The README shows the result as a second badge
@@ -36,7 +35,6 @@
 - `readinessProbe`: `initialDelaySeconds` 15 → `0`, `timeoutSeconds` 1 → `3`, `failureThreshold` 30 → `6`, as in the CU and DU charts
 - The pod runs with the container runtime's default seccomp profile (`podSecurityContext.seccompProfile.type: RuntimeDefault`)
 - `values-o1.yaml`: bump the netconf-server image to `20261106_74b23eb8` and the o1-adapter image to `20261105_649984ac`. The old netconf-server image has no `enable_app_usage` leaf in its YANG, so it rejected the O1 config and started with an empty datastore
-- `metrics.layers.enable_app_usage` defaults to `true`. It reports CPU, memory, power and buffer-pool metrics once `metrics.enable_json` or `metrics.enable_log` is on. If you override `config.gnb-config.yml`, add `enable_app_usage: true` under `metrics.layers` to get it
 - The default config lists every `metrics.layers` switch with its default and links the OCUDU Configuration Reference, so you can see where to turn on each metric. The README has a metrics section that shows how to send metrics to the `grafana-ocudu` chart
 - The gNB container runs with `readOnlyRootFilesystem: true` and an `emptyDir` at `/tmp`; DPDK keeps its runtime files in `/run/ocudu`. Set `securityContext.readOnlyRootFilesystem: false` to restore the old behavior
 - Default `config`: every pcap writes to `persistence.mountPath`
